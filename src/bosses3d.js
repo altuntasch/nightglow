@@ -1,0 +1,30 @@
+// Boss factory: each boss is modelled in its own file under src/bosses/.
+import fenerana from './bosses/fenerana.js';
+import kiskac from './bosses/kiskac.js';
+import binkollu from './bosses/binkollu.js';
+import vatozlar from './bosses/vatozlar.js';
+import leviathan from './bosses/leviathan.js';
+import sarmal from './bosses/sarmal.js';
+import muhafiz from './bosses/muhafiz.js';
+import buyukfener from './bosses/buyukfener.js';
+import kumakrebi from './bosses/kumakrebi.js';
+import gececicegi from './bosses/gececicegi.js';
+import firtinakusu from './bosses/firtinakusu.js';
+import camada from './bosses/camada.js';
+import basusta from './bosses/basusta.js';
+import ocaksirti from './bosses/ocaksirti.js';
+import incimana from './bosses/incimana.js';
+import karagunes from './bosses/karagunes.js';
+import kagitejder from './bosses/kagitejder.js';
+import karakalem from './bosses/karakalem.js';
+import heykel from './bosses/heykel.js';
+import geceyarisi from './bosses/geceyarisi.js';
+import ikizkutup from './bosses/ikizkutup.js';
+import dokumaci from './bosses/dokumaci.js';
+import kutucu from './bosses/kutucu.js';
+import haritaci from './bosses/haritaci.js';
+import { amiral, zeplin, tren, deniz, denizalti, kule, karatop, karsifener } from './bosses/shore.js';
+import { baykus, golgen, atlikarinca, ay, kurt, anka, balina, gece } from './bosses/dawn.js';
+export const BOSS_IDS = ['fenerana', 'kiskac', 'binkollu', 'vatozlar', 'leviathan', 'sarmal', 'muhafiz', 'buyukfener', 'kumakrebi', 'gececicegi', 'firtinakusu', 'camada', 'basusta', 'ocaksirti', 'incimana', 'karagunes', 'kagitejder', 'karakalem', 'heykel', 'geceyarisi', 'ikizkutup', 'dokumaci', 'kutucu', 'haritaci', 'amiral', 'zeplin', 'tren', 'deniz', 'denizalti', 'kule', 'karatop', 'karsifener', 'baykus', 'golgen', 'atlikarinca', 'ay', 'kurt', 'anka', 'balina', 'gece'];
+const MAKE = { fenerana, kiskac, binkollu, vatozlar, leviathan, sarmal, muhafiz, buyukfener, kumakrebi, gececicegi, firtinakusu, camada, basusta, ocaksirti, incimana, karagunes, kagitejder, karakalem, heykel, geceyarisi, ikizkutup, dokumaci, kutucu, haritaci, amiral, zeplin, tren, deniz, denizalti, kule, karatop, karsifener, baykus, golgen, atlikarinca, ay, kurt, anka, balina, gece };
+export function createBoss(id, { quality = 2 } = {}) { if (!MAKE[id]) throw new Error('unknown boss ' + id); return MAKE[id]({ quality }); }

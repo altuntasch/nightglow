@@ -1,0 +1,35 @@
+// Second voyage: levels 41..80 on eight planets. Waves are composed from each planet's own cast and habits, always the same for a given level.
+const rng = seed => { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+export const PLANETS = [
+  { name: 'Kızılkum', sub: 'Rüzgârın yazdığı çöl' }, { name: 'Yeşil Ay', sub: 'Geceleri parlayan orman' }, { name: 'Fırtına', sub: 'Yere değmeyen gezegen' }, { name: 'Cam Gezegen', sub: 'Her sesin iki kez duyulduğu yer' },
+  { name: 'Hurda Gezegen', sub: 'Durmayı unutan fabrika' }, { name: 'Yanardağ', sub: 'Sönmeyen gezegen' }, { name: 'İnci Denizi', sub: 'Dibi görünmeyen turkuaz' }, { name: 'Kara Güneş', sub: 'İlk yanan yıldız' },
+];
+// top / mid / low rows, giant, eels, mods for the three normal levels, bonus casts, boss
+const P = [
+  { top: ['..SSSS..', '.F.SS.F.', 'S.FFFF.S'], mid: ['VVVVVVVV', 'SVVVVVVS', '.VVVVVV.'], low: ['ZZZZZZZZ', '.ZZZZZZ.', 'SSZZZZSS'], giant: 'yildiz', eel: ['sweep', 'rise'], mods: [{ wind: { force: 4, freq: .5 } }, { wind: { force: 5.5, freq: .8 } }, { wind: { force: 4, freq: .4 }, rocks: { every: 2.4, min: .8, max: 1.6, spd: 6 } }], motion: ['shear', 'wave', 'march'], bonus: ['yildiz', 'vatoz', 'zerre'], names: ['Kum Yazısı', 'Rüzgâr Dönüyor', 'Serap', 'Kemik Vadisi', 'Kum Akrebi'], boss: 'kumakrebi' },
+  { top: ['.M.BB.M.', 'BMMMMMMB', '..MKKM..'], mid: ['VBVVVVBV', 'KVVVVVVK', 'VVVVVVVV'], low: ['ZZZZZZZZ', 'BZZZZZZB', 'ZZBZZBZZ'], giant: 'medusa', eel: ['coil', 'sweep'], mods: [{}, { dark: .45 }, { chorus: 6 }], motion: ['wave', 'orbit', 'twin'], bonus: ['medusa', 'zerre', 'kalamar'], names: ['Uyanan Yapraklar', 'Spor Yağmuru', 'Ateş Böceği Gecesi', 'Kök Şarkısı', 'Gece Çiçeği'], boss: 'gececicegi' },
+  { top: ['.D.DD.D.', '.FDFFDF.', 'D.KKKK.D'], mid: ['VVVVVVVV', 'KVVVVVVK', 'VVKVVKVV'], low: ['ZZZZZZZZ', '.VVVVVV.', 'SZZZZZZS'], giant: 'kalamar', eel: ['rise'], mods: [{ lasers: { every: 5, n: 1, tilt: .5 } }, { lasers: { every: 4.6, n: 2, tilt: .7 }, wind: { force: 2.5, freq: .7 } }, { lasers: { every: 4.4, n: 2, tilt: .9 } }], motion: ['shear', 'march', 'wave'], bonus: ['vatoz', 'kalamar', 'zerre'], names: ['İlk Gök Gürültüsü', 'Bulut Merdiveni', 'Şimşek Avı', 'Fırtınanın Kenarı', 'Fırtına Kuşu'], boss: 'firtinakusu' },
+  { top: ['D.DNND.D', '.NDFFDN.', 'DDNNNNDD'], mid: ['VYVVVVYV', 'KVVVVVVK', 'VVVYYVVV'], low: ['ZZZZZZZZ', 'KKKKKKKK', '.SSSSSS.'], giant: 'denizati', eel: ['coil'], mods: [{ mirror: 1 }, { mirror: 1, chorus: 7 }, { mirror: 1, rocks: { every: 3, min: .8, max: 1.7, spd: 5 } }], motion: ['twin', 'clock', 'orbit'], bonus: ['denizati', 'yildiz', 'vatoz'], names: ['Yankı', 'Kırılan Işık', 'Bin Yansıma', 'İnce Cam', 'Cam Ada'], boss: 'camada' },
+  { top: ['.NYNNYN.', 'NFFYYFFN', '..NNNN..'], mid: ['YVVVVVVY', 'VVKVVKVV', 'KKKKKKKK'], low: ['ZZZZZZZZ', 'VVVVVVVV', 'ZKZZZZKZ'], giant: 'nautilus', eel: ['sweep', 'coil'], mods: [{ tint: 1 }, { tint: 1, lasers: { every: 5.5, n: 1 } }, { tint: 1, rocks: { every: 2.2, min: .9, max: 1.8, spd: 6 } }], motion: ['clock', 'march', 'clock'], bonus: ['zerre', 'sandik', 'kalamar'], names: ['Paslı Selam', 'Vardiya Zili', 'Hurda Bayramı', 'Dişlilerin Arası', 'Başusta'], boss: 'basusta' },
+  { top: ['BNFFFFNB', '.NSNNSN.', 'S.NFFN.S'], mid: ['SVVVVVVS', 'VVVVVVVV', 'BVVVVVVB'], low: ['ZZZZZZZZ', 'SSSSSSSS', 'ZBZZZZBZ'], giant: 'yengec', eel: ['rise', 'sweep'], mods: [{ rocks: { every: 1.5, min: .7, max: 1.7, spd: 7.5 } }, { dark: .6 }, { rocks: { every: 1.3, min: .8, max: 1.8, spd: 8 }, wind: { force: 3, freq: .5 } }], motion: ['march', 'shear', 'orbit'], bonus: ['yildiz', 'zerre', 'medusa'], names: ['Sıcak Küller', 'Baca', 'Kıvılcım Avı', 'Ocağın Nefesi', 'Ocak Sırtı'], boss: 'ocaksirti' },
+  { top: ['MMFFFFMM', '.MDMMDM.', 'F.MMMM.F'], mid: ['VVVVVVVV', 'MVVVVVVM', 'KVVYYVVK'], low: ['ZZZZZZZZ', 'KKKKKKKK', 'VVVVVVVV'], giant: 'fener', eel: ['sweep', 'coil', 'rise'], mods: [{ wind: { force: 3, freq: .3 } }, { chorus: 5.5 }, { wind: { force: 4, freq: .35 }, chorus: 7 }], motion: ['wave', 'twin', 'wave'], bonus: ['medusa', 'sandik', 'vatoz'], names: ['Turkuaz Sabah', 'Gelgit', 'İnci Avı', 'Derin Mavi', 'İnci Ana'], boss: 'incimana' },
+  { top: ['DNFFFFND', 'FMNYYNMF', 'NDKFFKDN'], mid: ['YVVVVVVY', 'KVVKKVVK', 'VVVVVVVV'], low: ['KKKKKKKK', 'SSSSSSSS', 'VVVVVVVV'], giant: 'medusa', eel: ['rise', 'coil'], mods: [{ pull: 2.6 }, { pull: 2.2, lasers: { every: 5.5, n: 1, tilt: .6 } }, { pull: 2.4, chorus: 7, rocks: { every: 3, min: .8, max: 1.6, spd: 6 } }], motion: ['orbit', 'clock', 'twin'], bonus: ['zerre', 'medusa', 'yildiz'], names: ['Tutulma', 'Çekim', 'Sönen Halka', 'Ufkun Ötesi', 'Kara Güneş'], boss: 'karagunes' },
+];
+const NAMES = ['loop', 'side', 'wave', 'spiral', 'cross', 'eight', 'hook', 'fountain', 'screw', 'drop'], BP = ['arc', 'heart', 'weave', 'ring', 'star', 'tide', 'shell', 'dive'];
+export function voyage2() {
+  const out = [];
+  P.forEach((p, s) => {
+    for (let k = 0; k < 5; k++) {
+      const n = 41 + s * 5 + k, r = rng(n * 7919), pk = a => a[Math.floor(r() * a.length)], base = { name: p.names[k], n, sector: 8 + s, hp: 2 + s * .11, bspd: 1 + s * .022 };
+      if (k === 4) { out.push({ ...base, kind: 'boss', boss: p.boss, hp: 2, mods: {} }); continue; }
+      if (k === 2) { const w = []; for (let i = 0; i < 3; i++) { const a = p.bonus[i], b = p.bonus[(i + 1) % 3]; w.push({ bonus: [{ t: .3, type: a, path: BP[(s * 3 + i) % 8], n: a === 'sandik' ? 6 : 10, both: true, spd: 17 + i, gap: a === 'sandik' ? .35 : .18 }, { t: 4.8, type: b, path: BP[(s * 3 + i + 4) % 8], n: 9, both: true, spd: 18 + i, gap: .2 }] }); } out.push({ ...base, kind: 'bonus', waves: w.slice(0, 2 + (s > 3 ? 1 : 0)) }); continue; }
+      const j = k === 3 ? 2 : k, paths = () => { const a = NAMES.slice(), o = []; while (o.length < 4) o.push(a.splice(Math.floor(r() * a.length), 1)[0]); return o; };
+      const grid = i => [p.top[(i + j) % 3], p.mid[(i + j * 2) % 3], p.low[(i * 2 + j) % 3], ...(i ? [pk(['ZZZZZZZZ', '.ZZZZZZ.'])] : [])], waves = [{ grid: grid(0), paths: paths(), motion: j === 1 ? p.motion[0] : null }, { grid: grid(1), paths: paths(), motion: p.motion[j], carrier: 6, eel: j ? p.eel.map((q, i) => ({ t: 7 + i * 3, path: q, n: 9 + i, flip: !!(i % 2) })).slice(0, 1 + (s > 3 ? 1 : 0)) : undefined }];
+      if (j === 0) waves.push({ rush: [{ t: .4, lanes: [-.7, .7], type: 'vatoz', n: 8 }, { t: 2.2, lanes: [-.3, .3], type: pk(['kalamar', 'yildiz']), n: 7 }, { t: 4.2, lanes: s % 2 ? [-.85, -.3, .3, .85] : [-.85, 0, .85], type: 'zerre', n: 9 }] });
+      if (j === 1) waves.push({ grid: grid(2), paths: paths(), motion: p.motion[(j + 1) % 3] });
+      if (j === 2) waves.push({ grid: [pk(['VVV..VVV', '.VVVVVV.', 'KK....KK'])], paths: paths(), giant: p.giant });
+      out.push({ ...base, kind: 'normal', waves, mods: p.mods[j], diveEvery: 1.3 - s * .02, maxDive: 5 + (s >> 2), fire: 1.12 + s * .02, tractor: .25, pack: .5, entryFire: .14, slotFire: .4, eelFire: 1.7, early: 20 });
+    }
+  });
+  return out;
+}
