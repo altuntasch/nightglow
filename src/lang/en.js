@@ -232,7 +232,7 @@ export default {
   "Son dalga": "Last wave",
   "Kusursuz": "Perfect",
   "Tur bitti": "Round over",
-  "Sular duruldu": "The waters are calm",
+  "Yol açıldı": "The way is clear",
   "Ada": "Ada",
   "Mira": "Mira",
   "Nazım Kaptan": "Captain Nazim",

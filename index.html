@@ -14,11 +14,12 @@
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-ext-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
 html,body{margin:0;height:100%;background:#031218;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-#ui{position:fixed;inset:0;pointer-events:none}
+body{position:relative}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#ui{position:absolute;inset:0;pointer-events:none}
 #snd{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 12px;border:1px solid #d3a86288;border-radius:23px;background:#04161ccc;color:#fff4df;font:500 16px/1 Figtree,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;z-index:3}#snd[hidden]{display:none}#snd.off{background:#ffc46b;color:#2a1800;border-color:#ffc46b}#snd:focus-visible{outline:3px solid #7dffe8;outline-offset:2px}#snd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}#snd .no{display:none}#snd.off .no{display:inline}#snd.off .on{display:none}
 #fps{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font:500 13px/1 Figtree,system-ui,sans-serif;color:#cfeee8;opacity:.7;pointer-events:none}
-#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(90% 60% at 50% 62%,#0b3d46 0,#052029 45%,#031218 100%);color:#fff4df;font:400 clamp(34px,7vw,72px)/1 Marcellus,Georgia,serif;transition:opacity .8s;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
+#boot{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(90% 60% at 50% 62%,#0b3d46 0,#052029 45%,#031218 100%);color:#fff4df;font:400 clamp(34px,7vw,72px)/1 Marcellus,Georgia,serif;transition:opacity .8s;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
 #boot i{display:block;width:min(260px,60vw);height:3px;border-radius:3px;background:#ffffff24;overflow:hidden}
 #boot i b{display:block;height:100%;width:8%;background:#ffc46b;transition:width .4s}
 #boot p{margin:0;font:400 16px/1.5 Figtree,system-ui,sans-serif;color:#bfe4df;text-align:center;max-width:34ch}
@@ -30,6 +31,8 @@ html,body{margin:0;height:100%;background:#031218;overflow:hidden;overscroll-beh
 <div id="fps" hidden></div>
 <div id="boot">Yakamoz<i><b></b></i><p>Fener ısınıyor</p></div>
 <script>
+// as an iPhone home screen app the page is told a height without the status bar and leaves a dark band at the bottom: take the whole screen
+if(navigator.standalone){const f=()=>{const a=screen.width,b=screen.height,h=innerHeight>innerWidth?Math.max(a,b):Math.min(a,b),d=h-innerHeight;document.documentElement.style.height=d>0&&d<=100?h+'px':''};f();addEventListener('resize',f)}
 // language of the first screen, before any module is there: the saved choice, else the device. An old save without a choice stays Turkish.
 (()=>{let v=new URLSearchParams(location.search).get('dil');try{const r=JSON.parse(localStorage.getItem('yakamoz.save.v1')||'null');if(!v&&r)v=r.settings&&r.settings.lang||'tr'}catch{}
 const en=window.EN=v==='en'||v!=='tr'&&!/^tr\b/i.test(navigator.language||'');if(!en)return;document.documentElement.lang='en';document.title='Nightglow: The Last Starkeeper';document.querySelector('meta[name=apple-mobile-web-app-title]').content='Nightglow';const b=document.getElementById('boot');b.firstChild.data='Nightglow';b.querySelector('p').textContent='Warming up the lamp';document.getElementById('c').setAttribute('aria-label','Nightglow play area')})();

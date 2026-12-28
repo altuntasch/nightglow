@@ -41,21 +41,23 @@ export const DIFF = {
   klasik: { lives: 3, bspd: 1,   fire: 1,   dive: 1,   hp: 1,   shield: 0, drop: 1,   score: 1,  levelShield: 0 },
   usta:   { lives: 2, bspd: 1.22,fire: 1.4, dive: 1.3, hp: 1.25,shield: 0, drop: .75, score: 1.6,levelShield: 0 },
 };
+// what each step of these two adds in all: big steps first, so the ship grows early and the last steps are for collectors
+export const POWER = [0, .16, .3, .43, .55, .66, .73, .76, .78, .79, .8], HUNT = [0, .08, .14, .19, .23, .27, .3];
 export const UPGRADES = [
-  { id: 'ates',    name: 'Ateş gücü',          desc: 'Tüm silahların gücü artar.',                      max: 5, cost: [60, 120, 200, 320, 480] },
-  { id: 'hiz',     name: 'Motor',         desc: 'Gemi hızlanır, kaçış daha çabuk dolar.',           max: 3, cost: [50, 110, 200] },
-  { id: 'kalkan',  name: 'Kalkan',       desc: 'Her bölüme bir fazla kalkanla başlarsın.',        max: 3, cost: [80, 180, 340] },
-  { id: 'miknatis',name: 'Mıknatıs', desc: 'Işık parçaları sana daha uzaktan gelir.',          max: 3, cost: [30, 70, 140] },
-  { id: 'nova',    name: 'Işık patlaması',desc: 'Bir patlama daha taşırsın, enerjisi çabuk dolar.',   max: 3, cost: [90, 190, 330] },
-  { id: 'yedek',   name: 'Yedek gemi',     desc: 'Her bölüme bir fazla gemiyle başlarsın.',        max: 3, cost: [200, 420, 750] },
-  { id: 'cift',    name: 'İkiz gemi',   desc: 'Her bölüme ikiz gemiyle başlarsın.',               max: 1, cost: [600] },
-  { id: 'sans',    name: 'Şans',  desc: 'Daha çok silah ve kalkan düşer.',                  max: 3, cost: [50, 110, 210] },
-  { id: 'pusu',    name: 'Dev avcısı',    desc: 'Dev düşmanlar ve bosslar daha çabuk düşer.',     max: 3, cost: [220, 450, 800] },
-  { id: 'kombo',   name: 'Uzun seri',     desc: 'Seri daha geç söner.',                             max: 3, cost: [40, 90, 170] },
+  { id: 'ates',    name: 'Ateş gücü',          desc: 'Tüm silahların gücü artar.',                      max: 10, cost: [80, 120, 170, 230, 310, 430, 750, 1100, 1500, 2000] },
+  { id: 'hiz',     name: 'Motor',         desc: 'Gemi hızlanır, kaçış daha çabuk dolar.',           max: 3, cost: [80, 220, 1000] },
+  { id: 'kalkan',  name: 'Kalkan',       desc: 'Her bölüme bir fazla kalkanla başlarsın.',        max: 3, cost: [90, 220, 460] },
+  { id: 'miknatis',name: 'Mıknatıs', desc: 'Işık parçaları sana daha uzaktan gelir.',          max: 3, cost: [80, 350, 900] },
+  { id: 'nova',    name: 'Işık patlaması',desc: 'Bir patlama daha taşırsın, enerjisi çabuk dolar.',   max: 3, cost: [130, 320, 900] },
+  { id: 'yedek',   name: 'Yedek gemi',     desc: 'Her bölüme bir fazla gemiyle başlarsın.',        max: 3, cost: [260, 560, 1100] },
+  { id: 'cift',    name: 'İkiz gemi',   desc: 'Her bölüme ikiz gemiyle başlarsın.',               max: 1, cost: [540] },
+  { id: 'sans',    name: 'Şans',  desc: 'Daha çok silah ve kalkan düşer.',                  max: 3, cost: [150, 650, 1400] },
+  { id: 'pusu',    name: 'Dev avcısı',    desc: 'Dev düşmanlar ve bosslar daha çabuk düşer.',     max: 6, cost: [220, 340, 480, 900, 1500, 2000] },
+  { id: 'kombo',   name: 'Uzun seri',     desc: 'Seri daha geç söner.',                             max: 3, cost: [110, 600, 1200] },
   // these parts are sold from level 81 on
-  { id: 'kanat',   name: 'Kanat topları',  desc: 'İki yandan kendiliğinden hedef bulan ateş.',       max: 3, cost: [240, 480, 850], from: 81 },
-  { id: 'sure',    name: 'Uzun bonus',     desc: 'Süreli bonuslar daha uzun sürer.',                 max: 3, cost: [120, 260, 460], from: 81 },
-  { id: 'darbe',   name: 'Kaçış darbesi',  desc: 'Hızlı kaçışla içinden geçtiğin düşman ezilir.',    max: 3, cost: [160, 330, 580], from: 81 },
-  { id: 'onarim',  name: 'Onarım',         desc: 'Bir süre darbe almazsan kalkanın yenilenir.',      max: 3, cost: [220, 450, 800], from: 81 },
+  { id: 'kanat',   name: 'Kanat topları',  desc: 'İki yandan kendiliğinden hedef bulan ateş.',       max: 3, cost: [800, 1700, 3000], from: 81 },
+  { id: 'sure',    name: 'Uzun bonus',     desc: 'Süreli bonuslar daha uzun sürer.',                 max: 3, cost: [500, 1100, 1900], from: 81 },
+  { id: 'darbe',   name: 'Kaçış darbesi',  desc: 'Hızlı kaçışla içinden geçtiğin düşman ezilir.',    max: 3, cost: [600, 1200, 2100], from: 81 },
+  { id: 'onarim',  name: 'Onarım',         desc: 'Bir süre darbe almazsan kalkanın yenilenir.',      max: 3, cost: [800, 1700, 3000], from: 81 },
 ];
 export const LETTER = { Z: 'zerre', V: 'vatoz', F: 'fener', M: 'medusa', K: 'kalamar', N: 'nautilus', D: 'denizati', B: 'balon', Y: 'yengec', S: 'yildiz', T: 'turna', C: 'cark', L: 'mercek', I: 'murekkep', P: 'ucak', R: 'drone', O: 'torpil', U: 'zirh', A: 'yarasa', G: 'golge', E: 'goz', H: 'pervane' };

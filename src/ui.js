@@ -134,7 +134,7 @@ ${version ? `<p class="ver">${/^\d/.test(version) ? T('Sürüm {0}', version) : 
   storyBook(pages, v = this._sbv || 0) { // temporary: the whole script in order, with the level each line belongs to
     this._sbp = pages; this._sbv = v; const N = w => { const c = CHARACTERS[w]; return c ? `<b style="--tone:${c.tone}">${esc(c.name)}</b>` : ''; }, L = a => a.map(l => `<p class="${CHARACTERS[l.who] ? '' : 'nr'}">${N(l.who)}${esc(l.text)}</p>`).join(''), part = (t, a) => a.length ? `<h5>${t}</h5>${L(a)}` : '';
     let sec = ''; const list = pages.filter(p => Math.ceil(p.n / 40) === v + 1).map(p => { const h = p.sector !== sec ? `<h3>${esc(sec = p.sector)}<small>${esc(p.sub)}</small></h3>` : '', c = p.choice; return `${h}<article><h4><em>${p.n}</em>${esc(p.name)}${p.boss ? icon('boss') : ''}</h4>${part(T('Bölümden önce'), p.before)}${part(T('Uçarken'), p.during)}${part(T('Bölümden sonra'), p.after)}${c ? `<h5>${T('Seçim')}</h5>${L([c])}<ul>${c.options.map(o => `<li><strong>${esc(o.label)}</strong><span>${esc(o.hint)}</span>${L(o.reply)}${o.end ? `<div class="en"><i>Son: ${esc(o.end.title)}</i>${o.end.paragraphs.map(q => `<p class="nr">${esc(q)}</p>`).join('')}</div>` : ''}</li>`).join('')}</ul>` : ''}</article>`; }).join('');
-    this.#show('story', 'dim deep', `<header class="map-top">${btn(T('Geri'), 'back', { cls: 'ghost', ico: 'back' })}<div class="voy" role="tablist" aria-label="${T('Yolculuk')}">${VOYAGES.map(([a, b], i) => `<button type="button" role="tab" aria-selected="${i === v}" data-e="#sbook" data-v="${i}" data-id="sb${i}"><small>${a}</small><span>${b}</span></button>`).join('')}</div><i></i></header><div class="sbk scroll" tabindex="0">${list}</div>`, { focus: `[data-id=sb${v}]` });
+    this.#show('story', 'dim deep', `<header class="map-top">${btn(T('Geri'), 'back', { cls: 'ghost', ico: 'back' })}<h2>${T('Hikâye')}</h2><div class="voy" role="tablist" aria-label="${T('Yolculuk')}">${VOYAGES.map(([a, b], i) => `<button type="button" role="tab" aria-selected="${i === v}" data-e="#sbook" data-v="${i}" data-id="sb${i}"><small>${a}</small><span>${b}</span></button>`).join('')}</div><i></i></header><div class="sbk scroll" tabindex="0">${list}</div>`, { focus: `[data-id=sb${v}]` });  this.screen.dataset.mode = innerWidth < innerHeight ? 'col' : 'sheet';
   }
 
   difficulty({ coop } = {}) {
@@ -149,7 +149,7 @@ ${version ? `<p class="ver">${/^\d/.test(version) ? T('Sürüm {0}', version) : 
     this._map = { sectors, levels: sectors.flatMap((s, i) => s.levels.map(l => ({ ...l, s: i }))) }; const L = this._map.levels;
     const total = L.reduce((a, l) => a + (l.stars || 0), 0);
     this._map.sel = clamp((current || 1), 1, L.length); const two = sectors.length > VOYAGE; this._map.page = Math.floor(L[this._map.sel - 1].s / VOYAGE);
-    this.#show('map', 'dim', `<header class="map-top">${btn(T('Geri'), 'back', { cls: 'ghost', ico: 'back' })}${two ? `<div class="voy" role="tablist" aria-label="${T('Yolculuk')}">${VOYAGES.map(([a, b], i) => `<button type="button" role="tab" data-e="#page" data-v="${i}"><small>${a}</small><span>${b}</span></button>`).join('')}</div>` : `<h2>${T('Seyir haritası')}</h2>`}<span class="tot">${icon('star', 'on')}${total}<small>/ ${L.length * 3}</small></span></header>
+    this.#show('map', 'dim', `<header class="map-top">${btn(T('Geri'), 'back', { cls: 'ghost', ico: 'back' })}<h2>${T('Seyir haritası')}</h2>${two ? `<div class="voy" role="tablist" aria-label="${T('Yolculuk')}">${VOYAGES.map(([a, b], i) => `<button type="button" role="tab" data-e="#page" data-v="${i}"><small>${a}</small><span>${b}</span></button>`).join('')}</div>` : ''}<span class="tot">${icon('star', 'on')}${total}<small>/ ${L.length * 3}</small></span></header>
 <div class="chart"><div class="chart-in"></div></div><aside class="log"></aside>`);
     this.#mapLayout();
     const c = this.screen.querySelector('.chart'); let drag = null; // mouse drag pans the chart; touch scrolls natively
@@ -158,7 +158,7 @@ ${version ? `<p class="ver">${/^\d/.test(version) ? T('Sürüm {0}', version) : 
   }
   #mapLayout() {
     const M = this._map, scr = this.screen, box = scr.querySelector('.chart'), inn = box.querySelector('.chart-in'), R = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const W0 = innerWidth, H0 = innerHeight, mode = H0 < 30 * R && W0 > H0 ? 'row' : W0 < 52 * R || W0 < H0 ? 'col' : 'sheet'; scr.dataset.mode = mode;
+    const W0 = innerWidth, H0 = scr.clientHeight || innerHeight, mode = H0 < 30 * R && W0 > H0 ? 'row' : W0 < 52 * R || W0 < H0 ? 'col' : 'sheet'; scr.dataset.mode = mode;
     const bw = box.clientWidth, bh = box.clientHeight, S0 = M.page * VOYAGE, S = Math.min(VOYAGE, M.sectors.length - S0), L0 = M.levels.findIndex(l => l.s === S0), LV = M.levels.filter(l => l.s >= S0 && l.s < S0 + S), open = s => LV.some(l => l.s === s && l.unlocked), pos = [], cells = [];
     let W = bw, H = bh; const pad = mode === 'sheet' ? 2.2 * R : 1.4 * R, colH = Math.max(14.5 * R, bh / 3.4);
     if (mode === 'row') W = S * 21 * R + pad * 2; if (mode === 'col') H = S * colH + pad * 2;
@@ -276,12 +276,12 @@ ${typeof d.shake === 'number' ? sl('shake', T('Sarsıntı'), T('Patlamalarda ekr
     const prev = this.name === 'hangar' ? this._hang : null; this._hang = Object.fromEntries(items.map(i => [i.id, i.level])); this._shards = shards;
     const it = i => {
       const full = i.level >= i.max, poor = !full && i.cost > shards, seg = 270 / i.max, A = d => { const a = (d - 225) * Math.PI / 180; return `${(50 + Math.cos(a) * 44).toFixed(1)} ${(50 + Math.sin(a) * 44).toFixed(1)}`; };
-      const arcs = Array.from({ length: i.max }, (_, k) => `<path class="${k < i.level ? 'on' : ''}" d="M${A(k * seg + (i.max > 1 ? 5 : 0))}A44 44 0 ${seg > 190 ? 1 : 0} 1 ${A((k + 1) * seg - (i.max > 1 ? 5 : 0))}"/>`).join('');
+      const arcs = Array.from({ length: i.max }, (_, k) => `<path class="${k < i.level ? 'on' : ''}" d="M${A(k * seg + (i.max > 1 ? Math.min(5, 26 / i.max) : 0))}A44 44 0 ${seg > 190 ? 1 : 0} 1 ${A((k + 1) * seg - (i.max > 1 ? Math.min(5, 26 / i.max) : 0))}"/>`).join('');
       return `<button type="button" class="up${full ? ' maxed' : ''}${poor ? ' poor' : ''}${prev && i.level > prev[i.id] ? ' got' : ''}" data-e="${full ? '#full' : poor ? '#poor' : 'buy'}" data-p='{"id":"${esc(i.id)}"}' data-id="${esc(i.id)}"><span class="dial"><svg viewBox="0 0 100 100" aria-hidden="true">${arcs}</svg>${icon(i.icon && i.icon in ICONS ? i.icon : i.id)}</span><span class="up-t"><strong>${esc(i.name)}</strong><span>${esc(i.desc)}</span><small class="sr">${T('Seviye {0}, en çok {1}', i.level, i.max)}</small></span><span class="cost">${full ? T('En üst') : `${icon('isik')}${num(i.cost)}`}</span></button>`;
     };
     this.#show('hangar', 'dim', `<header class="hg-top"><div><h2>${T('Atölye')}</h2><p>${coop ? T('Donanım iki gemiye de takılır.') : T('Topladığın ışık burada donanıma dönüşür.')}</p></div><div class="purse">${icon('isik')}<b>${num(shards)}</b></div></header>
 <div class="ups scroll">${items.map(it).join('')}</div>
-<footer class="foot">${next ? `<p class="nx"><em>${esc(next.n)}</em><span>${esc(next.name)}</span></p>` : '<i></i>'}${btn(T('Denize açıl'), 'next', { cls: 'primary', ico: 'can', id: 'next' })}</footer>`, { keep: true, focus: '[data-id=next]' });
+<footer class="foot"><i></i>${btn(T('Denize açıl') + (next ? `<small>${T('{0}. bölüm: {1}', next.n, esc(next.name))}</small>` : ''), 'next', { cls: 'primary', ico: 'can', id: 'next' })}</footer>`, { keep: true, focus: '[data-id=next]' });
   }
 
   choice({ speaker, text, options = [] }) {

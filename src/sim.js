@@ -1,6 +1,6 @@
 // The whole game world as plain numbers: no DOM, no three.js. The renderer reads it, bots can play it in node.
 import { polyline, worldLine, sample, ENTRY, BONUS, EEL } from './paths.js';
-import { TYPES, BULLET_R, DIFF, LETTER, WEAPONS, ALL_WEAPONS, BUFFS, TREASURES } from './data.js';
+import { POWER, HUNT, TYPES, BULLET_R, DIFF, LETTER, WEAPONS, ALL_WEAPONS, BUFFS, TREASURES } from './data.js';
 import { isLate, anyWeapon, lateDrop, anyBuff, openWave, fillQuiet, dressWave, dressEnemy, stepThief, hitShell, lateKill, bossLoss, stepRoom, boom, shootNew, chain, stepBlade, buffTime, slowed, stepBuffs } from './arsenal.js';
 import { BOSSES } from './bosslogic.js'; import { endlessWave } from './levels.js';
 
@@ -243,7 +243,7 @@ export class Sim {
     if (p.novas <= 0 || p.over > 0) return; p.novas--; p.over = 4.2; p.invuln = Math.max(p.invuln, 1); this.ev('nova', { x: p.x, y: p.y, p: p.i });
     for (const b of this.eb) { b.dead = true; this.shardFrom(b.x, b.y, .35); } for (const b of this.beams) if (!b.friendly) b.life = Math.min(b.life, .05);
     for (const e of this.enemies) if (e.x > -900) { const d = hyp(e.x - p.x, e.y - p.y); this.after(d / 60, () => { if (!e.dead) this.damage(e, 5, p, e.x, e.y, true); }); }
-    if (this.boss && !this.boss.dying) this.damageBoss(14 * (1 + .12 * this.u('ates')), 'core', p, this.boss.x, this.boss.y);
+    if (this.boss && !this.boss.dying) this.damageBoss(14 * (1 + .75 * POWER[this.u('ates')]), 'core', p, this.boss.x, this.boss.y);
   }
   loseTwin(p) { p.twin = false; p.invuln = 1.2; this.ev('twinLost', { x: p.x + 1.75, y: p.y }); }
   hurt(p) {
@@ -262,7 +262,7 @@ export class Sim {
 
   // ---------- player weapons ----------
   shoot(p) {
-    const L = p.wl, over = p.over > 0, dmg = (1 + .16 * this.u('ates')) * (this.perks.damage || 1) * (p.buff.guc > 0 ? 2 : 1), rate = over ? .62 : 1; let cd = .15; const W = p.weapon, x = p.x, y = p.y + 1.1;
+    const L = p.wl, over = p.over > 0, dmg = (1 + POWER[this.u('ates')]) * (this.perks.damage || 1) * (p.buff.guc > 0 ? 2 : 1), rate = over ? .62 : 1; let cd = .15; const W = p.weapon, x = p.x, y = p.y + 1.1;
     const add = (ox, a, spd, d, o) => { this.pb.push(Object.assign({ x: x + ox, y, a, vx: Math.sin(a) * spd, vy: Math.cos(a) * spd, spd, dmg: d * dmg, kind: p.i && W === 'igne' ? 'p2' : W, r: .3, age: 0, p, dead: false, pierce: 0, scale: 1, hits: null, big: p.buff.guc > 0 }, o)); this.stats.shots++; };
     const fire = off => {
       if (W === 'igne') { const n = L < 2 ? 2 : L < 3 ? 3 : L < 4 ? 4 : 5; for (let i = 0; i < n; i++) { const c = i - (n - 1) / 2; add(off + c * .42, c * .016, 40, L >= 4 ? 1 : .95); } cd = .145; }
@@ -321,7 +321,7 @@ export class Sim {
     if (e.dead) return; if (e.shielded && !force) return; if (e.shell > 0) { hitShell(this, e, d, p, x, y, force); return; } if (e.closed && !force) d *= e.type === 'nautilus' ? .35 : .3;
     if (e.state === 'eel' && e.part !== 'head' && false) d *= .5;
     if (e.state === 'enter') d *= .6; // squads are tougher while they fly in, so the formation gets to exist
-    if (e.giant) d *= 1 + .1 * this.u('pusu');
+    if (e.giant) d *= 1 + HUNT[this.u('pusu')];
     e.hp -= d; e.flash = 1; if (e.hp > 0) { this.ev('hit', { x, y, type: e.type, armor: e.closed }); return; }
     this.killEnemy(e, p);
   }
@@ -532,7 +532,7 @@ export class Sim {
   damageBoss(d, name, p, x, y) {
     const b = this.boss, q = b.parts.find(v => v.name === name); if (!q || b.dying || b.entering > 0) { this.ev('block', { x, y }); return; }
     if (q.max > 0 && !q.core) { q.hp -= d; q.flash = 1; bossLoss(this, b, d * (q.share || 0)); if (q.hp <= 0) { q.destroyed = true; const P = this.partPos(q); this.ev('partDie', { x: P.x, y: P.y, name }); this.addScore(1500, P.x, P.y, true); for (let i = 0; i < 10; i++) this.drop('isik', P.x + (this.rand() - .5) * 3, P.y); this.slowmo = .35; if (b.def.onPart) b.def.onPart(b, this, q); } }
-    else { const k = (q.armor ?? 1) * lerp(b.def.closed ?? .4, 1, b.open) * (1 + .1 * this.u('pusu')); bossLoss(this, b, d * k); q.flash = 1; b.flash = 1; if (k < .3) this.ev('block', { x, y }); }
+    else { const k = (q.armor ?? 1) * lerp(b.def.closed ?? .4, 1, b.open) * (1 + HUNT[this.u('pusu')]); bossLoss(this, b, d * k); q.flash = 1; b.flash = 1; if (k < .3) this.ev('block', { x, y }); }
     this.ev('bossHit', { x, y, weak: b.open > .5 }); if (p) this.gain(p, .0011 * d); this.comboT = Math.max(this.comboT, 1.5);
     const np = Math.min(b.phases - 1, Math.floor((1 - b.hp / b.max) * b.phases + 1e-6)); if (np > b.phase && b.hp > 0) this.bossPhase(np);
     if (b.hp <= 0) this.bossDie();

@@ -1,6 +1,6 @@
 // What the paid voyages (81..200) add: weapons, timed bonuses, shelled enemies, gift carriers and treasure thieves.
 // Everything here is keyed on the level number, so levels 1..80 never see it. Pure simulation: no DOM, no three.js.
-import { TYPES, WEAPONS, NEW_WEAPONS, BUFFS } from './data.js';
+import { POWER, TYPES, WEAPONS, NEW_WEAPONS, BUFFS } from './data.js';
 import { polyline, sample, BONUS } from './paths.js';
 const TAU = Math.PI * 2, hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const weaponsAt = n => NEW_WEAPONS.filter(w => n >= w.from).map(w => w.id), buffsAt = n => BUFFS.filter(b => n >= b.from).map(b => b.id);
@@ -103,7 +103,7 @@ export function stepBuffs(s, dt) {
     if (p.rays) for (const r of p.rays) if (r) r.t -= dt; const B = p.buff; for (const k in B) if (B[k] > 0) { B[k] -= dt; if (B[k] <= 0) { B[k] = 0; s.ev('buffEnd', { kind: k, x: p.x, y: p.y }); } }
     if (!p.alive || p.captured) continue; p.orb = (p.orb || 0) + dt * 3.4;
     if (B.kure > 0) for (let i = 0; i < 3; i++) { const a = p.orb + i * TAU / 3, x = p.x + Math.cos(a) * 2.3, y = p.y + Math.sin(a) * 2.3; for (const b of s.eb) if (!b.dead && !(b.delay > 0) && hyp(b.x - x, b.y - y) < .75 + b.r) { b.dead = true; s.shardFrom(b.x, b.y, .15); s.ev('orb', { x: b.x, y: b.y }); } for (const e of s.enemies) if (!e.dead && e.x > -900 && hyp(e.x - x, e.y - y) < e.r + .6) s.damage(e, 22 * dt, p, x, y, true); }
-    if (B.ayna > 0) for (const b of s.eb) if (!b.dead && !(b.delay > 0) && hyp(b.x - p.x, b.y - p.y) < 2.7 + b.r) { b.dead = true; const a = Math.atan2(-b.vx, Math.abs(b.vy)); s.pb.push({ x: b.x, y: b.y, a, vx: Math.sin(a) * 30, vy: Math.cos(a) * 30, spd: 30, dmg: 4 + 1.2 * s.u('ates'), kind: 'igne', r: .36, age: 0, p, dead: false, pierce: 0, scale: 1.2, hits: null, homing: 7 }); s.ev('mirror', { x: b.x, y: b.y }); }
+    if (B.ayna > 0) for (const b of s.eb) if (!b.dead && !(b.delay > 0) && hyp(b.x - p.x, b.y - p.y) < 2.7 + b.r) { b.dead = true; const a = Math.atan2(-b.vx, Math.abs(b.vy)); s.pb.push({ x: b.x, y: b.y, a, vx: Math.sin(a) * 30, vy: Math.cos(a) * 30, spd: 30, dmg: 4 + 7.5 * POWER[s.u('ates')], kind: 'igne', r: .36, age: 0, p, dead: false, pierce: 0, scale: 1.2, hits: null, homing: 7 }); s.ev('mirror', { x: b.x, y: b.y }); }
     const k = s.u('kanat'); if (k && p.firing && s.state === 'play') { p.wing = (p.wing || 0) - dt; if (p.wing <= 0) { p.wing = .42; for (const m of [-1, 1]) { const a = m * .2; s.pb.push({ x: p.x + m * 1.15, y: p.y + .3, a, vx: Math.sin(a) * 30, vy: Math.cos(a) * 30, spd: 30, dmg: 1.1 + 1.1 * k, kind: 'gudum', r: .36, age: 0, p, dead: false, pierce: 0, scale: .8, hits: null, homing: 4 }); } } }
     const o = s.u('onarim'); if (o && s.state === 'play') { p.calm = (p.calm || 0) + dt; if (p.calm > 34 - 7 * o && p.shield < Math.min(4, 1 + s.u('kalkan'))) { p.calm = 0; p.shield++; s.ev('mend', { x: p.x, y: p.y, p: p.i }); } }
     const d = s.u('darbe'); if (d && p.dash > 0) for (const e of s.enemies) if (!e.dead && e.x > -900 && e.ram !== p.dashN && hyp(e.x - p.x, e.y - p.y) < e.r + 1.2) { e.ram = p.dashN; s.damage(e, 9 + 9 * d, p, e.x, e.y, true); s.ev('orb', { x: e.x, y: e.y }); }
