@@ -27,7 +27,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         for (let r = 0; r < 1 + ph; r++) { const x0 = P(s).x, n = 3 + (ph > 1); for (let i = 0; i < n; i++) { const x = inX(s, x0 + (i - (n - 1) / 2) * 4.4); mark(s, x, .5, .8); s.after(.75, () => torp(s, x, s.top - 1, D, 15)); } snd(s, 0, s.top); yield 1.25; }
         s.minions('ucak', 2 + ph, 'arc', { both: true }); yield .9; b.openTo = .25; yield .2;
       } },
-    zeplin: { name: 'Rüzgâr Zeplini', sub: 'Fırtınayla gelen dev balon', hp: 1600, phases: 3, w: 12, dist: 6, closed: .4,
+    zeplin: { name: 'Rüzgâr Zeplini', sub: 'Fırtınayla gelen dev balon', hp: 1600, first: .88, slow: .9, phases: 3, w: 12, dist: 6, closed: .4,
       parts: [core(0, -1.6, 1.8), ...pair('motor', 4.6, -.4, 1.4, 190)], muzzles: { core: [0, -2.4], motorL: [-4.6, -1.2], motorR: [4.6, -1.2] }, onPart: gift, onPhase: calm,
       *script(b, s, ph) {
         const g = side(s); b.openTo = .3; b.data.wind = g; yield* tell(b, .5); mag(s, g * (3.4 + ph * .6)); // it leans into a gale and lets bombs fall with it
@@ -37,7 +37,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         if (ph) { yield* go(b, inX(s, P(s).x, 5), s.bot + 11, 1.1, 'in'); s.ev('shake', { p: .4 }); for (let k = 0; k < 2; k++) { ring(s, 'core', 'kor', 18 + ph * 3, 6, k * .17); yield .45; } yield .5; yield* go(b, 0, b.anchor.y, 1.4); home(b); } yield .8; b.openTo = .3; yield .2;
       } },
     // The track is drawn first. Be on another one when it comes.
-    tren: { name: 'Gece Treni', sub: 'Durağı kaçıran', hp: 1140, phases: 3, w: 8, dist: 5.6, closed: .5,
+    tren: { name: 'Gece Treni', sub: 'Durağı kaçıran', hp: 1140, first: .88, slow: .95, phases: 3, w: 8, dist: 5.6, closed: .5,
       parts: [core(0, -.4, 1.8), { name: 'vagon1', x: 0, y: 4.6, r: 1.7, hp: 210, share: .5 }, { name: 'vagon2', x: 0, y: 9.2, r: 1.7, hp: 210, share: .5 }], muzzles: { core: [0, -.6], nose: [0, -3], v1: [0, 4.6], v2: [0, 9.2] }, onPart: gift, onPhase: calm,
       *script(b, s, ph) {
         const T = s.visTop + 7, dive = function* (x, d) { s.beam({ x0: x, y0: s.top + 6, len: 70, w: 2.5, warn: 1.25, life: .001, kind: 'lamp', quiet: true }); s.ev('sfx', { n: 'laser_warn', x }); yield 1.2; s.ev('sfx', { n: 'dive', x }); s.ev('shake', { p: .45 }); b.x = x; b.y = T; b.hover = 0; b.moving = { x0: x, y0: T, x1: x, y1: s.visBot - 14, t: 0, d }; for (let i = 0; i < 6; i++) { yield d / 7; const p = s.from('v1'); if (p.y > s.visBot && p.y < s.visTop) for (const g of [-1, 1]) for (let k = 0; k < 2 + (ph > 1); k++) s.bullet('kor', p.x + g, p.y, g > 0 ? .25 - k * .35 : Math.PI - .25 + k * .35, 6.4); } yield d / 7; };
@@ -47,7 +47,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         for (let i = 0; i < 1 + ph; i++) { const w = P(s).x; for (let k = -2; k < 3; k++) if (k !== (i % 3) - 1) lane(s, inX(s, w + k * 3.6), .5, .85, .35); yield 1.6; } yield .5; b.openTo = .2; yield .2;
       } },
     // Another pilot, as good as you. Flies your moves back at you.
-    deniz: { name: 'Deniz', sub: 'Öteki kıyının pilotu', hp: 2250, phases: 3, w: 6, dist: 6, closed: .6,
+    deniz: { name: 'Deniz', sub: 'Öteki kıyının pilotu', hp: 2250, first: .88, slow: .95, phases: 3, w: 6, dist: 6, closed: .6,
       parts: [core(0, 0, 1.45), ...pair('kanat', 2.7, -.2, .95, 130)], muzzles: { core: [0, -1], kanatL: [-2.7, -.9], kanatR: [2.7, -.9] }, onPart: gift, onPhase(b, s) { calm(b, s); b.data.copy = 0; ring(s, 'core', 'halka', 20, 6); },
       tick(b, s, dt) { const d = b.data; if (d.copy) { b.hover = 0; b.moving = null; const p = P(s), k = 1 - Math.exp(-dt * 5); const tx = clamp(-p.x, -s.hw + 2, s.hw - 2), ty = clamp(s.top - (p.y - s.bot) * .8, s.bot + 11, s.top - 2.5); b.vx = (tx - b.x) * 5; b.x = lerp(b.x, tx, k); b.y = lerp(b.y, ty, k); } },
       *script(b, s, ph) {
@@ -66,7 +66,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         const x = inX(s, P(s).x, 5); b.x = x; b.y = s.bot + 12; b.hover = 0; b.moving = null; s.ev('dust', { x, y: b.y, s: 1.6, c: 0x9ac8d8 }); mark(s, x, 1.8, .7); yield .8; b.data.subTo = 0; b.openTo = 1; yield .35; s.ev('shake', { p: .6 }); ring(s, 'core', 'halka', 20 + ph * 4, 6.2); yield .5; ring(s, 'core', 'inci', 16 + ph * 4, 5.2, .1); yield .7; yield* go(b, 0, b.anchor.y, 1.5); home(b);
         const d = side(s); for (let i = 0; i < 20 + ph * 5; i++) { const p = s.from('core'), a = D + Math.sin(i * .33) * 1.3 * d; s.bullet('inci', p.x, p.y, a, 7); if (ph > 1) s.bullet('halka', p.x, p.y, a + .5, 5.6); if (i % 3 === 0) snd(s, p.x, p.y); yield .1; } yield 1; b.openTo = .3; yield .2;
       } },
-    kule: { name: 'Nöbetçi Kule', sub: 'Hiç uyumayan ışık', hp: 1850, phases: 3, w: 9, dist: 5.6, closed: .4,
+    kule: { name: 'Nöbetçi Kule', sub: 'Hiç uyumayan ışık', hp: 1850, first: .88, slow: .8, phases: 3, w: 9, dist: 5.6, closed: .4,
       parts: [core(0, 0, 1.9), ...pair('isildak', 3.9, .8, 1.3, 180)], muzzles: { core: [0, -.6], isildakL: [-3.9, 0], isildakR: [3.9, 0] }, onPart: gift, onPhase: calm,
       *script(b, s, ph) {
         const n = live(b).length; set(s, { search: { n: Math.min(3, 1 + ph), w: .12, spd: 1.15 } }); b.openTo = .3; // hide from the light, but the dark is not empty
@@ -74,7 +74,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         yield* tell(b, .7); b.openTo = 1; const g = side(s), arms = 3 + (ph > 1), a0 = s.rand() * TAU; for (let k = 0; k < arms; k++) s.beam({ x0: b.x, y0: b.y, a: a0 + k / arms * TAU, spin: g * (.42 + ph * .05), w: .6, warn: 1.3, life: 4.2, kind: 'lamp', follow: () => b.dying ? null : { x: b.x, y: b.y } }); yield 1.6; for (let i = 0; i < 5; i++) { ring(s, 'core', 'yildizcik', 6 + ph, 5.4, i * .25); yield .75; } yield .5;
         let x = P(s).x; for (let i = 0; i < 2 + ph; i++) { x = gapAt(s, x + side(s) * 5); s.spawnGate({ style: i % 2 ? 'slide' : 'gap', spd: 7 }, x, i); yield 1.5; } yield .7; s.minions('drone', 2 + ph, 'arc', { both: true }); yield 1; b.openTo = .3; yield .2;
       } },
-    karatop: { name: 'Kara Top', sub: 'Korkudan yapılmış', hp: 2050, phases: 3, w: 10, dist: 5.6, closed: .45,
+    karatop: { name: 'Kara Top', sub: 'Korkudan yapılmış', hp: 2050, first: .88, slow: .92, phases: 3, w: 10, dist: 5.6, closed: .45,
       parts: [core(0, 1.2, 1.9), ...pair('palet', 4, .6, 1.5, 210)], muzzles: { core: [0, .6], muzzle: [0, -4], paletL: [-4, -.6], paletR: [4, -.6] }, onPart: gift, onPhase: calm,
       tick(b, s, dt) { const p = P(s); if (b.data.lock) return; b.data.aim = lerp(b.data.aim || 0, clamp(Math.atan2(p.x - b.x, b.y - p.y), -.8, .8), 1 - Math.exp(-dt * 3)); },
       *script(b, s, ph) {
@@ -85,7 +85,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         for (let i = 0; i < 3 + ph; i++) { for (let k = 0; k < 3; k++) shell(s, inX(s, P(s).x + (k - 1) * 4 + s.rand() * 2), clamp(P(s).y + 2 + s.rand() * 5, s.bot + 1, s.top - 7), 1.05 + k * .15, 6, 'inci', 5); yield .7; } yield 1.1;
       } },
     // The cage that holds the hidden stars. Its bars are light; the door comes round.
-    karsifener: { name: 'Karşı Fener', sub: 'Yıldızları saklayan', hp: 2250, phases: 4, w: 12, dist: 5.8, closed: .35,
+    karsifener: { name: 'Karşı Fener', sub: 'Yıldızları saklayan', hp: 2250, first: .88, slow: .85, phases: 4, w: 12, dist: 5.8, closed: .35,
       parts: [core(0, 0, 2), ...pair('kilit', 4.4, -1, 1.35, 210)], muzzles: { core: [0, 0], low: [0, -3], kilitL: [-4.4, -1.6], kilitR: [4.4, -1.6] }, onPart: gift, onPhase(b, s, n) { calm(b, s); s.drop(n > 2 ? 'can' : 'kalkan', b.x, b.y - 4); },
       *script(b, s, ph) {
         const W = s.hw, bars = function* (n, life, warn = 1.1) { const g = P(s).x, st = 2 * W / n; b.chargeTo = 1; for (let k = 0; k <= n; k++) lane(s, -W + k * st, .34, warn, life); yield warn + .1; b.chargeTo = 0; return g; };
@@ -98,7 +98,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
       } },
 
     // ---------------------------------------------------------------- the night
-    baykus: { name: 'Gece Baykuşu', sub: 'Akşamı ilk gören', hp: 2320, phases: 3, w: 12, dist: 6, closed: .4,
+    baykus: { name: 'Gece Baykuşu', sub: 'Akşamı ilk gören', hp: 2320, first: .88, slow: .75, phases: 3, w: 12, dist: 6, closed: .4,
       parts: [core(0, -.8, 1.8), ...pair('kanat', 4.4, .2, 1.6, 180)], muzzles: { core: [0, -1.2], gozL: [-1, 1.2], gozR: [1, 1.2], kanatL: [-4.4, -.6], kanatR: [4.4, -.6] }, onPart: gift, onPhase: calm,
       *script(b, s, ph) {
         b.openTo = .3; for (let i = 0; i < 4 + ph * 2; i++) { const g = i % 2 ? 'gozL' : 'gozR'; ring(s, g, 'halka', 13 + ph * 2, 5.4 + (i % 2) * .8, i * .3); b.data.look = i % 2 ? -1 : 1; yield .62; } yield .4;
@@ -107,14 +107,14 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         if (ph) s.minions('yarasa', 5 + ph * 2, 'arc', { both: true, spd: 11 }); if (ph > 1) { yield .6; for (const m of ['gozL', 'gozR']) { const q = s.from(m), a = s.aim(q.x, q.y); s.beam({ x0: q.x, y0: q.y, a, w: .5, warn: .9, life: .6, kind: 'laser', follow: () => b.dying ? null : s.from(m) }); yield .5; } } yield 1.2; b.openTo = .3; yield .2;
       } },
     // It learns from you: attacks where you stood, along the path you took.
-    golgen: { name: 'Kendi Gölgen', sub: 'Aynı eller, aynı korku', hp: 1420, phases: 3, w: 7, dist: 6, closed: .5,
+    golgen: { name: 'Kendi Gölgen', sub: 'Aynı eller, aynı korku', hp: 1420, first: .88, slow: .95, phases: 3, w: 7, dist: 6, closed: .5,
       parts: [core(0, 0, 1.7), ...pair('kanat', 2.9, .2, 1.1, 150)], muzzles: { core: [0, -1.2], kanatL: [-2.9, -.6], kanatR: [2.9, -.6] }, onPart: gift, onPhase(b, s, n) { calm(b, s); b.data.split = 0; set(s, { shadow: { delay: n > 1 ? 1.7 : 2.3 } }); },
       *script(b, s, ph) {
         b.openTo = .4; for (let r = 0; r < 2 + ph; r++) { const T = []; for (let i = 0; i < 9; i++) { const p = P(s); T.push([p.x, p.y]); yield .13; } for (let i = 0; i < T.length; i++) shell(s, T[i][0], T[i][1], .55 + i * .10, i % 3 ? 3 : 6, 'inci', 5); snd(s, b.x, b.y); fan(s, 'core', 'dikende', 5 + ph, .9, 9.5); yield .9; } yield .4;
         for (let i = 0; i < 3 + ph; i++) { b.data.fade = 1; yield .38; b.x = inX(s, P(s).x * (i % 2 ? 1 : -1) + side(s) * 2, 3); b.y = b.anchor.y - (i % 2) * 4; b.moving = null; b.hover = 0; b.data.fade = 0; yield .22; for (const m of ['kanatL', 'kanatR']) if (has(b, m)) fan(s, m, 'kor', 3, .4, 9.5); ring(s, 'core', 'yildizcik', 9 + ph * 2, 6, i * .3); yield .6; } yield* go(b, 0, b.anchor.y, .7); home(b);
         b.openTo = 1; yield* tell(b, .6); const g = side(s); for (let i = 0; i < 24 + ph * 6; i++) { const p = s.from('core'); for (const k of [-1, 1]) s.bullet(k > 0 ? 'halka' : 'inci', p.x, p.y, D + k * (.2 + (i * .23) % 1.5), 6.4, { turn: k * -.24, turnFade: .5 }); if (i % 3 === 0) snd(s, p.x, p.y); yield .12; } if (ph) s.minions('golge', 2 + ph, 'weave', { both: true, spd: 8, flip: g > 0 }); yield 1.5; b.openTo = .4; yield .2;
       } },
-    atlikarinca: { name: 'Atlıkarınca', sub: 'Durmayı unutan oyun', hp: 2250, phases: 3, w: 12, dist: 6, closed: .4,
+    atlikarinca: { name: 'Atlıkarınca', sub: 'Durmayı unutan oyun', hp: 2250, first: .88, slow: .8, phases: 3, w: 12, dist: 6, closed: .4,
       parts: [core(0, 0, 1.8), ...pair('at', 4.4, 0, 1.2, 170)], muzzles: { core: [0, 0] }, onPart: gift, onPhase: calm,
       tick(b, s, dt) { const d = b.data; d.w = lerp(d.w ?? .8, d.wTo ?? .8, 1 - Math.exp(-dt * 2)); d.a = (d.a || 0) + d.w * dt; b.parts.forEach((q, i) => { if (!i) return; const a = d.a + (i - 1) * Math.PI; q.x = Math.cos(a) * 4.4; q.y = Math.sin(a) * 3.0; }); },
       *script(b, s, ph) {
@@ -123,7 +123,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         b.data.wTo = 0; yield* tell(b, 1); stopTime(s, .9); b.data.wTo = -1.6 - ph * .2; yield .9; for (let i = 0; i < 16 + ph * 4; i++) { for (let k = 0; k < 6; k += 3) { const h = horse(k + i % 3); s.bullet('halka', h.x, h.y, h.a - Math.PI / 2, 6.8, { turn: -.2 }); } if (i % 2) snd(s, b.x, b.y); yield .2; }
         b.openTo = 1; b.data.wTo = .5; for (let i = 0; i < 2 + ph; i++) { const h = horse(i * 2), x = inX(s, P(s).x); mark(s, x, 1, .75); yield .7; for (let k = 0; k < 6; k++) s.bullet('dikende', x + (k % 2 - .5), s.top + 1 + k * .8, D, 14); snd(s, x, s.top); fan(s, 'core', 'yildizcik', 7 + ph, 1.6, 6); yield .55; } if (ph) s.minions('turna', 4 + ph, 'arc', { both: true }); yield 1.3; b.openTo = .3; yield .2;
       } },
-    ay: { name: 'Dolunay', sub: 'Denizi çeken yüz', hp: 2180, phases: 3, w: 9, dist: 5.8, closed: .25,
+    ay: { name: 'Dolunay', sub: 'Denizi çeken yüz', hp: 2180, first: .88, slow: .78, phases: 3, w: 9, dist: 5.8, closed: .25,
       parts: [core(0, 0, 2.2), ...pair('uydu', 4.6, 0, 1.0, 160)], muzzles: { core: [0, 0] }, onPart: gift, onPhase: calm,
       tick(b, s, dt) { const d = b.data; d.a = (d.a || 0) + dt * .9; b.parts.forEach((q, i) => { if (!i) return; const a = d.a + (i - 1) * Math.PI; q.x = Math.cos(a) * 4.6; q.y = Math.sin(a) * 1.6 - .4; }); d.moon = lerp(d.moon ?? 0, b.openTo, 1 - Math.exp(-dt * 2)); },
       *script(b, s, ph) {
@@ -133,7 +133,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         b.openTo = 1; for (let i = 0; i < 3 + ph * 2; i++) { const x = inX(s, P(s).x + (s.rand() - .5) * 8); s.after(i * .35, () => s.spawnRock({ min: 1, max: 1.9, spd: 7.5, x })); } for (let i = 0; i < 3 + ph; i++) { ring(s, 'core', i % 2 ? 'halka' : 'yildizcik', 16 + ph * 3, 5.6, i * .19); yield .72; }
         if (ph) { const x = inX(s, P(s).x, 4); mark(s, x, 2, .8); yield .8; yield* go(b, x, s.bot + 9, .7, 'in'); s.ev('shake', { p: .7 }); for (const k of [0, 1]) for (let j = 1; j < 8; j++) s.bullet('kor', x, s.bot + 1.5, k ? .1 + j * .06 : Math.PI - .1 - j * .06, 5 + j * .8); snd(s, x, s.bot); yield .7; yield* go(b, 0, b.anchor.y, 1.3); home(b); } yield 1; b.openTo = .15; yield .2;
       } },
-    kurt: { name: 'Buz Kurdu', sub: 'Yalnızlığa uluyan', hp: 2020, phases: 3, w: 10, dist: 5.8, closed: .4,
+    kurt: { name: 'Buz Kurdu', sub: 'Yalnızlığa uluyan', hp: 2020, first: .88, slow: .8, phases: 3, w: 10, dist: 5.8, closed: .4,
       parts: [core(0, 1.4, 1.8), ...pair('pence', 4, -1.6, 1.25, 180)].map(q => q.core ? q : { ...q, rx: q.x, ry: q.y, k: 0 }), muzzles: { core: [0, .8], mouth: [0, -2.6] }, onPart: gift, onPhase: calm, tick(b, s, dt) { for (const q of b.parts) if (!q.core) reach(b, s, q, dt, 5.4, 1.6); },
       *script(b, s, ph) {
         b.openTo = .2; b.data.howl = 1; yield* tell(b, .6); for (let i = 0; i < 3 + ph; i++) { ring(s, 'mouth', 'halka', 20 + ph * 3, 5.6 + i * .3, i * .16); s.ev('shake', { p: .2 }); if (i === 1) stopTime(s, 1); yield .7; } b.data.howl = 0; s.minions('golge', 2 + ph, 'arc', { both: true, spd: 10 }); yield .7;
@@ -141,7 +141,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         b.openTo = 1; for (let i = 0; i < 1 + ph; i++) { const y = P(s).y, gy = clamp(y + (s.rand() - .5) * 7, s.bot + 3, s.top - 10); for (let k = 0; k < 13; k++) { const Y = s.bot + k * 1.7; if (Math.abs(Y - gy) < 2.4) continue; for (const g of [-1, 1]) s.bullet('dikende', g * (s.hw + 1), Y, g > 0 ? Math.PI : 0, .5, { acc: 6, max: 7 * s.diff.bspd }); } snd(s, 0, y); yield 1.5; } // jaws close from both sides, one gap
         if (ph > 1) { const d = side(s); yield* spiral(s, 'mouth', 'yildizcik', 3, .8, 24, 6, { turn: .2 * d }, d); } yield 1.1; b.openTo = .2; yield .2;
       } },
-    anka: { name: 'Kül Anka', sub: 'Her yanışta yeniden', hp: 1850, phases: 3, w: 13, dist: 6, closed: .45,
+    anka: { name: 'Kül Anka', sub: 'Her yanışta yeniden', hp: 1850, first: .88, slow: .7, phases: 3, w: 13, dist: 6, closed: .45,
       parts: [core(0, 0, 1.8), ...pair('kanat', 4.8, .6, 1.6, 190)], muzzles: { core: [0, -.6], kanatL: [-4.8, 0], kanatR: [4.8, 0] }, onPart: gift, onPhase(b, s) { calm(b, s); b.data.ash = 1; s.ev('shake', { p: .6 }); ring(s, 'core', 'kor', 24, 6.4); s.after(1.2, () => { b.data.ash = 0; }); },
       *script(b, s, ph) {
         yield .6; b.openTo = .35; for (let i = 0; i < 5 + ph * 2; i++) { for (const m of ['kanatL', 'kanatR']) if (has(b, m)) { const q = s.from(m); for (let k = 0; k < 4 + ph; k++) s.bullet('kor', q.x, q.y, D + (m === 'kanatL' ? 1 : -1) * (k * .2 - .1), 6 + k * .7); snd(s, q.x, q.y); } yield .62; } yield .3;
@@ -149,7 +149,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         const g = b.x > 0 ? 1 : -1; yield* go(b, g * (s.hw - 4), b.anchor.y + 1, .8); mark(s, 0, .1, .1); s.ev('sfx', { n: 'dive', x: b.x }); b.data.dive = 1; b.hover = 0; const y0 = b.y, W = s.hw - 4; for (let i = 0; i <= 16; i++) { const u = i / 16; b.x = lerp(g * W, -g * W, u); b.y = y0 - Math.sin(u * Math.PI) * (y0 - s.bot - 8); b.vx = -g * 18; const p = s.from('core'); s.bullet('kor', p.x, p.y, D, .4, { life: 2.2 + ph * .3 }); if (i % 4 === 0) snd(s, p.x, p.y); yield .085; } b.data.dive = 0; yield* go(b, 0, b.anchor.y, .9); home(b);
         b.openTo = 1; for (let i = 0; i < 2 + ph; i++) { flower(s, 'core', i % 2 ? 'yildizcik' : 'kor', 6, 1, 6, b.t); yield .8; } if (ph) s.minions('pervane', 3 + ph, 'tide', { both: true, spd: 8, gap: .4 }); yield 1.1; b.openTo = .35; yield .2;
       } },
-    balina: { name: 'Gece Balinası', sub: 'Eski bir şarkı taşıyan', hp: 3150, phases: 3, w: 13, dist: 5.6, closed: .35,
+    balina: { name: 'Gece Balinası', sub: 'Eski bir şarkı taşıyan', hp: 3150, first: .88, slow: .7, phases: 3, w: 13, dist: 5.6, closed: .35,
       parts: [core(0, -.4, 2), ...pair('yuzgec', 5, -.4, 1.5, 200)], muzzles: { core: [0, -1.6], blow: [0, 1.6], yuzgecL: [-5, -1.2], yuzgecR: [5, -1.2] }, onPart: gift, onPhase: calm,
       *script(b, s, ph) {
         const g = side(s); b.openTo = .3; b.data.sing = 1; for (let i = 0; i < 34 + ph * 8; i++) { const p = s.from('core'); for (const k of [-1, 1]) s.bullet(k > 0 ? 'halka' : 'inci', p.x + k * 1.2, p.y, D + k * (.15 + .65 * Math.abs(Math.sin(i * .16))), 6.2); if (i % 4 === 0) snd(s, p.x, p.y); yield .11; } b.data.sing = 0; yield .6; // its song: two lines that part and meet

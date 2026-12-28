@@ -238,7 +238,7 @@ export class Sim {
       for (const e of this.enemies) { if (e.dead || e.fade < .5) continue; const d = hyp(e.x - p.x, e.y - p.y); if (d < e.r * .72 + hr) { if (p.over > 0) this.damage(e, 6 * dt * 10, p, e.x, e.y); else if (this.hurt(p)) this.damage(e, 6, p, e.x, e.y, true); } else if (p.twin && p.invuln <= 0 && hyp(e.x - p.x - 1.75, e.y - p.y) < e.r * .7 + .34) { this.loseTwin(p); this.damage(e, 4, p, e.x, e.y, true); } }
     }
   }
-  gain(p, v) { const k = (1 + .25 * this.u('nova')) * (this.perks.energy || 1); p.energy += v * k; const max = 2 + this.u('nova'); if (p.energy >= 1) { if (p.novas < max) { p.energy -= 1; p.novas++; this.ev('novaReady', { p: p.i }); } else p.energy = 1; } }
+  gain(p, v) { const max = 2 + this.u('nova'); if (p.novas >= max) { p.energy = 0; return; } if (p.over > 0) return; p.energy += v * .5 * (1 + .4 * this.u('nova')) * (this.perks.energy || 1); if (p.energy >= 1) { p.energy = p.novas + 1 >= max ? 0 : p.energy - 1; p.novas++; this.ev('novaReady', { p: p.i }); } }
   useNova(p) {
     if (p.novas <= 0 || p.over > 0) return; p.novas--; p.over = 4.2; p.invuln = Math.max(p.invuln, 1); this.ev('nova', { x: p.x, y: p.y, p: p.i });
     for (const b of this.eb) { b.dead = true; this.shardFrom(b.x, b.y, .35); } for (const b of this.beams) if (!b.friendly) b.life = Math.min(b.life, .05);

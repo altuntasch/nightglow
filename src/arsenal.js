@@ -59,11 +59,12 @@ export function boom(s, x, y, R, d, p, skip) { s.ev('boom', { x, y, r: R }); for
 
 /** Bosses of 81..200: stacked bonuses may not melt the bar. A quick burst goes through, a longer one is dampened, most of all in the last stretch. */
 export function bossLoss(s, b, d) {
-  if (!isLate(s)) { b.hp -= d; return; }
+  if (!b.phase) d *= b.def.first || 1; if (!isLate(s)) { b.hp -= d; return; } // first: the opening act may not fly by before its patterns are seen
+  d *= b.def.slow || 1;
   const free = Math.min(d, Math.max(0, b.room)); b.room -= free; b.hp -= free + (d - free) * .2;
 }
 export function stepRoom(s, b, dt) {
-  if (!isLate(s) || b.dying) return; const end = b.hp < b.max / b.phases / 2; b.room = Math.min(b.max * (end ? .02 : .05), b.room + b.max * (end ? .014 : .022) * dt);
+  if (!isLate(s) || b.dying) return; const end = b.hp < b.max / b.phases / 2; b.room = Math.min(b.max * (end ? .02 : .05), b.room + b.max * (end ? .014 : .022) * (b.def.slow || 1) * (b.phase ? 1 : b.def.first || 1) * dt);
   const half = Math.floor((1 - b.hp / b.max) * b.phases * 2 + 1e-6); if (half > (b.half || 0)) { b.half = half; if (half % 2) s.drop('kalkan', b.x, b.y - 3); } // halfway through a phase: a shield for the longer fight
 }
 

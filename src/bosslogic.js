@@ -37,7 +37,7 @@ export const BOSSES = {
       yield .5; const g = P(s).x; for (let i = 0; i < 1 + ph; i++) { wall(s, s.top + 1, 'inci', 5.8, clamp(g + Math.sin(i * 1.4 + b.t) * 5, -s.hw + 3, s.hw - 3), 3.1); if (ph > 1) { yield .55; fan(s, 'eye', 'yildizcik', 3, .5, 7.5); yield .55; } else yield 1.1; } yield 1.6;
       if (ph > 0) { s.minions('yildiz', 2 + ph, 'weave', { both: true, spd: 7 }); for (let i = 0; i < 3; i++) s.after(i * .45, () => s.spawnRock({ min: .8, max: 1.3, spd: 6 })); yield 1.6; }
     } },
-  binkollu: { name: 'Bin Kollu', sub: 'Bulutsunun kalbi', hp: 420, phases: 3, w: 11, dist: 6, closed: .45,
+  binkollu: { name: 'Bin Kollu', sub: 'Bulutsunun kalbi', hp: 680, first: .7, phases: 3, w: 11, dist: 6, closed: .45,
     parts: [{ name: 'core', core: true, x: 0, y: .4, r: 2 }, { name: 'bell', x: 0, y: 1.6, r: 3, armor: .4 }],
     muzzles: { core: [0, -.6] },
     *script(b, s, ph) {
@@ -46,7 +46,7 @@ export const BOSSES = {
       for (let i = 0; i < 2 + ph; i++) { ring(s, 'core', 'inci', 14, 9, i * .17, { acc: -5, min: 4.6 }); yield .55; } yield .5; s.minions('medusa', 2 + ph, 'tide', { both: true, spd: 7, gap: .5 }); b.openTo = 1; yield 1.5; b.openTo = 0;
       if (ph > 1) { for (let i = 0; i < 3; i++) { flower(s, 'core', 'halka', 5, 1, 6.6, i * .3 + b.t); yield .8; } }
     } },
-  vatozlar: { name: 'İkiz Vatozlar', sub: 'Gelgit ve Mehtap', hp: 560, phases: 3, w: 15, dist: 6.5, closed: .8, twins: true,
+  vatozlar: { name: 'İkiz Vatozlar', sub: 'Gelgit ve Mehtap', hp: 1250, first: .8, phases: 3, w: 15, dist: 6.5, closed: .8, twins: true,
     parts: [{ name: 'core', core: true, x: -5, y: 0, r: 2.1 }, { name: 'core2', core: true, x: 5, y: 0, r: 2.1 }],
     muzzles: {},
     partPos(b, q, o) { const t = b.twins[q.name === 'core' ? 0 : 1]; o.x = t.x; o.y = t.y; return o; },
@@ -61,7 +61,7 @@ export const BOSSES = {
       b.data.mode = 'sides'; yield 1.1; s.beam({ x0: 0, y0: 0, w: .6, warn: 1, life: 1.6 + ph * .5, kind: 'link', follow: () => b.dying ? null : ({ x: T[0].x, y: T[0].y, a: Math.atan2(T[1].y - T[0].y, T[1].x - T[0].x) }) }); yield 1; for (let i = 0; i < 4 + ph; i++) { s.ring(T[0].x, T[0].y, 'inci', 9, 6, i * .2); s.ring(T[1].x, T[1].y, 'inci', 9, 6, i * .2 + .1); snd(s, 0, 0); yield .55; } yield .4;
       for (let r = 0; r < 1 + ph; r++) for (const i of [0, 1]) { const t = T[i], p = P(s); b.chargeTo = 1; yield .45; b.chargeTo = 0; s.ev('sfx', { n: 'dive', x: t.x }); t.dash = { t: 0, d: 1.25, p: [[t.x, t.y], [p.x * 2 - t.x * .3, s.bot - 6], [-t.x, s.top - 6]] }; for (let k = 0; k < 4; k++) { yield .24; s.ring(t.x, t.y, 'yildizcik', 6, 5.5, k * .3); snd(s, t.x, t.y); } yield .35; } yield .5;
     } },
-  leviathan: { name: 'Leviathan', sub: 'Kaynar Akıntı\'nın ejderi', hp: 700, phases: 3, w: 6, dist: 6, closed: .6, segs: 14, gap: 1.35,
+  leviathan: { name: 'Leviathan', sub: 'Kaynar Akıntı\'nın ejderi', hp: 860, first: .8, phases: 3, w: 6, dist: 6, closed: .6, segs: 14, gap: 1.35,
     parts: [{ name: 'core', core: true, x: 0, y: 0, r: 1.7 }, ...[2, 4, 6, 8, 10, 12].map(i => ({ name: 'seg' + i, seg: i, x: 0, y: 0, r: 1.15, armor: .55 }))],
     muzzles: {},
     partPos(b, q, o) { const t = b.segs[q.seg || 0]; o.x = t.x; o.y = t.y; return o; },
@@ -74,7 +74,7 @@ export const BOSSES = {
       b.data.mode = 'coil'; b.data.slow = false; yield 1; b.openTo = 1; b.chargeTo = 1; yield .6; for (let i = 0; i < 26 + ph * 8; i++) { const a = s.aim(b.x, b.y) + Math.sin(i * .7) * .3; s.bullet('kor', b.x, b.y, a, 10.5); if (i % 2) snd(s, b.x, b.y); yield .08; } b.chargeTo = 0; yield 1.2; b.openTo = 0;
       if (ph > 0) { b.data.mode = 'low'; b.openTo = 1; yield 4.2; b.openTo = 0; for (let i = 0; i < 4; i++) s.after(i * .4, () => s.spawnRock({ min: .9, max: 1.5, spd: 7 })); }
     } },
-  sarmal: { name: 'Sarmal', sub: 'Bin yıllık kabuk', hp: 600, phases: 3, w: 10, dist: 6.6, closed: .35,
+  sarmal: { name: 'Sarmal', sub: 'Bin yıllık kabuk', hp: 690, first: .8, phases: 3, w: 10, dist: 6.6, closed: .35,
     parts: [{ name: 'core', core: true, x: 0, y: 0, r: 1.75 }, ...[0, 1, 2, 3, 4, 5].map(i => ({ name: 'plate' + i, plate: i, x: 0, y: 0, r: 1.35, hp: 46, share: .35 }))],
     muzzles: { core: [0, 0] },
     init(b) { b.data.spin = 0; }, tick(b, s, dt) { b.data.spin = (b.data.spin || 0) + dt * (b.data.w ?? .7) * (1 + b.phase * .25); },
@@ -86,7 +86,7 @@ export const BOSSES = {
       if (ph > 0) { b.openTo = 0; const dir = s.rand() < .5 ? -1 : 1; yield* go(b, dir * (s.hw - 5), s.bot + 11, 1.1); b.data.w = 3; s.ev('sfx', { n: 'dive', x: b.x }); for (let i = 0; i < 1; i++) { b.moving = { x0: b.x, y0: b.y, x1: -dir * (s.hw - 5), y1: s.bot + 11, t: 0, d: 2 }; for (let k = 0; k < 9; k++) { const p = s.from('core'); s.bullet('inci', p.x, p.y, D - .4, 7); s.bullet('inci', p.x, p.y, D + .4, 7); snd(s, p.x, p.y); yield .22; } } b.openTo = 1; home(b); yield 1.6; }
       if (ph > 1) { flower(s, 'core', 'halka', 6, 2, 5.6, b.t); yield 1; flower(s, 'core', 'halka', 6, 2, 5.6, b.t + .3); yield 1.2; }
     } },
-  muhafiz: { name: 'Muhafız', sub: 'Fener yolunun zırhlı gemisi', hp: 720, phases: 3, w: 13, dist: 5.8, closed: .4,
+  muhafiz: { name: 'Muhafız', sub: 'Fener yolunun zırhlı gemisi', hp: 980, first: .7, phases: 3, w: 13, dist: 5.8, closed: .4,
     parts: [{ name: 'core', core: true, x: 0, y: -.5, r: 1.8 }, { name: 'turretL', x: -4.4, y: -.8, r: 1.35, hp: 95, share: .5 }, { name: 'turretR', x: 4.4, y: -.8, r: 1.35, hp: 95, share: .5 }],
     muzzles: { lamp: [0, -1.2], turretL: [-4.4, -2.2], turretR: [4.4, -2.2] },
     *script(b, s, ph) {
@@ -97,7 +97,7 @@ export const BOSSES = {
       for (let i = 0; i < 3 + ph; i++) { const p = s.from(i % 2 ? 'turretL' : 'turretR'); s.bullet('buyuk', p.x, p.y, D + (i % 2 ? -.8 : .8), 6.5, { homing: 1.5, homeT: 2.6 }); snd(s, p.x, p.y); yield .3; } yield 1.2;
       if (ph > 0) { s.minions('zerre', 6, 'dive', { both: true, spd: 9 }); if (ph > 1) s.minions('vatoz', 3, 'arc', { both: true, spd: 9, gap: .5 }); yield 1.4; }
     } },
-  buyukfener: { name: 'Büyük Fener', sub: 'Yıldız yakan', hp: 1300, phases: 3, w: 14, dist: 6.6, closed: .4,
+  buyukfener: { name: 'Büyük Fener', sub: 'Yıldız yakan', hp: 1300, first: .85, phases: 3, w: 14, dist: 6.6, closed: .4,
     parts: [{ name: 'core', core: true, x: 0, y: 0, r: 2 }, { name: 'ringA', x: -4.3, y: 0, r: 1.5, hp: 120, share: .5, off: true }, { name: 'ringB', x: 4.3, y: 0, r: 1.5, hp: 120, share: .5, off: true }],
     muzzles: { core: [0, 0], low: [0, -2.4] },
     onPhase(b, s, n) { for (const q of b.parts) if (!q.core) { q.off = n !== 1; } if (n === 2) s.ev('finalPhase'); s.drop('can', b.x, b.y - 4); },
@@ -131,7 +131,7 @@ const A = {
 };
 Object.assign(BOSSES, {
   // Digs under the sand and comes up somewhere else; data.dive 0..1 is read by the model. Only hittable above ground.
-  kumakrebi: { name: 'Kum Akrebi', sub: 'Çölün altında bekleyen', hp: 1180, phases: 3, w: 11, dist: 7.2, closed: .4,
+  kumakrebi: { name: 'Kum Akrebi', sub: 'Çölün altında bekleyen', hp: 1180, first: .8, phases: 3, w: 11, dist: 7.2, closed: .4,
     parts: [{ name: 'core', core: true, x: 0, y: 1.1, r: 1.9 }, { name: 'clawL', x: -3.5, y: -4.7, r: 1.4, hp: 90, share: .5 }, { name: 'clawR', x: 3.5, y: -4.7, r: 1.4, hp: 90, share: .5 }, { name: 'sting', x: 0, y: 2.4, r: 1.15, hp: 110, share: .5 }],
     muzzles: { core: [0, 1.1], mouth: [0, -3.6] },
     onPart(b, s, q) { const P = s.partPos(q); s.drop('kalkan', P.x, P.y); }, onPhase(b) { b.data.to = 0; },
@@ -147,7 +147,7 @@ Object.assign(BOSSES, {
       yield* dig((s.rand() < .5 ? -1 : 1) * Math.max(0, s.hw - 7) * .6, b.anchor.y); b.openTo = 1; for (let i = 0; i < 3 + ph; i++) { fan(s, 'mouth', 'kor', 5 + ph, .9, 8); yield .6; } home(b); if (ph > 1) s.minions('yildiz', 5, 'arc', { both: true }); yield .9; b.openTo = 0; yield .3;
     } },
   // Rooted: never moves. Shut petals stop almost everything, so the fight is about its open moments.
-  gececicegi: { name: 'Gece Çiçeği', sub: 'Yalnız gece açar', hp: 1000, phases: 3, w: 11, dist: 7.6, closed: .06,
+  gececicegi: { name: 'Gece Çiçeği', sub: 'Yalnız gece açar', hp: 1040, first: .75, phases: 3, w: 11, dist: 7.6, closed: .06,
     parts: [{ name: 'core', core: true, x: 0, y: 0, r: 2 }, { name: 'budL', x: -4.75, y: -1.85, r: 1.45, hp: 100, share: .6 }, { name: 'budR', x: 4.75, y: -1.85, r: 1.45, hp: 100, share: .6 }],
     muzzles: { core: [0, 0] },
     onPart(b, s, q) { const P = s.partPos(q); s.drop('kalkan', P.x, P.y); },
@@ -160,7 +160,7 @@ Object.assign(BOSSES, {
       if (ph > 0) { yield* spiral(s, 'core', 'inci', 3 + (ph > 1 ? 1 : 0), 1.1, 30, 6.2, { turn: .2 }, s.rand() < .5 ? -1 : 1); yield .6; } if (ph > 1) { ring(s, 'core', 'halka', 18, 5); yield .5; ring(s, 'core', 'halka', 18, 5, .17); yield .8; spit(5); } yield 1.1; b.openTo = 0; if (ph < 2) s.minions(ph ? 'medusa' : 'zerre', 4 + ph, 'heart', { both: true, spd: 9 }); yield .7;
     } },
   // Flies from edge to edge; each feather it drops marks where lightning lands.
-  firtinakusu: { name: 'Fırtına Kuşu', sub: 'Kanadında şimşek taşıyan', hp: 800, phases: 3, w: 12, dist: 6.6, closed: .5,
+  firtinakusu: { name: 'Fırtına Kuşu', sub: 'Kanadında şimşek taşıyan', hp: 860, first: .7, phases: 3, w: 12, dist: 6.6, closed: .5,
     parts: [{ name: 'core', core: true, x: 0, y: -.1, r: 1.9 }, { name: 'wingL', x: -3.7, y: -1.5, r: 1.35, hp: 110, share: .5 }, { name: 'wingR', x: 3.7, y: -1.5, r: 1.35, hp: 110, share: .5 }],
     muzzles: { core: [0, 0], beak: [0, -4.8] },
     onPart(b, s, q) { const P = s.partPos(q); s.drop('kalkan', P.x, P.y); },
@@ -213,7 +213,7 @@ Object.assign(BOSSES, {
       yield* spiral(s, 'core', 'kor', 3 + (ph > 1 ? 1 : 0), .9, 26, 6.6, { turn: .15 * dir }, dir); yield .6; if (ph > 1) { flower(s, 'core', 'yildizcik', 6, 2, 6, b.t); yield .9; } home(b); yield 1.2; b.openTo = 0; yield .2;
     } },
   // Shut it is armour; pearls bounce off the walls. Open, the great pearl is bare.
-  incimana: { name: 'İnci Ana', sub: 'İncisini bekleyen', hp: 860, phases: 3, w: 12, dist: 5.6, closed: .06,
+  incimana: { name: 'İnci Ana', sub: 'İncisini bekleyen', hp: 960, first: .75, phases: 3, w: 12, dist: 5.6, closed: .06,
     parts: [{ name: 'core', core: true, x: 0, y: -1.2, r: 2.1 }],
     muzzles: { core: [0, -1.4], lipL: [-3.4, -2.6], lipR: [3.4, -2.6], low: [0, -4] },
     onPhase(b, s) { pull(s, 0); },

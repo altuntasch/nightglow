@@ -33,7 +33,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         yield* go(b, 0, b.anchor.y, .9); b.data.foldTo = 0; b.openTo = 1; home(b); s.ev('shake', { p: .3 }); if (ph) s.minions('turna', 3 + ph, 'arc', { both: true }); yield .5; flower(s, 'core', 'yildizcik', 5, 1 + (ph > 1), 5.6, b.t); yield 2.4; b.openTo = .3; yield .2;
       } },
     // Whatever it draws becomes real a moment later.
-    karakalem: { name: 'Kara Kalem', sub: 'Çizdiği gerçek olan', hp: 1230, phases: 3, w: 7, dist: 6.4, closed: .4,
+    karakalem: { name: 'Kara Kalem', sub: 'Çizdiği gerçek olan', hp: 1230, first: .88, slow: .78, phases: 3, w: 7, dist: 6.4, closed: .4,
       parts: [{ name: 'core', core: true, x: 0, y: 1.3, r: 1.8 }, { name: 'tip', x: 0, y: -3.4, r: 1.15, hp: 210, share: .5 }],
       muzzles: { core: [0, 1.2], tip: [0, -4.4] }, onPart(b, s, q) { const p = s.partPos(q); s.drop('kalkan', p.x, p.y); s.drop('nova', p.x, p.y); }, onPhase(b, s) { s.mods = { ...s.mods, dark: 0 }; },
       *script(b, s, ph) {
@@ -59,7 +59,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         if (ph) { let x = P(s).x; for (let i = 0; i < 1 + ph; i++) { x = gapAt(s, -Math.sign(x || 1) * (2 + s.rand() * 5), 5); s.spawnGate({ style: 'brick', spd: 6 }, x, i); yield 2; } yield .8; } yield* A.meteors(b, s, ph - 1); b.openTo = 0; yield .2;
       } },
     // Strikes twelve, swings both hands, and stops time in between.
-    geceyarisi: { name: 'Gece Yarısı', sub: 'On ikide takılı kalan', hp: 2100, phases: 3, w: 9, dist: 5.8, closed: .4,
+    geceyarisi: { name: 'Gece Yarısı', sub: 'On ikide takılı kalan', hp: 2100, first: .88, slow: .8, phases: 3, w: 9, dist: 5.8, closed: .4,
       parts: [{ name: 'core', core: true, x: 0, y: 0, r: 1.9 }, { name: 'bellL', x: -2.7, y: 3.5, r: 1.25, hp: 150, share: .5 }, { name: 'bellR', x: 2.7, y: 3.5, r: 1.25, hp: 150, share: .5 }],
       muzzles: { core: [0, 0], low: [0, -3.4] }, onPart: gift, onPhase(b, s) { b.data.swing = 0; s.halt = 0; s.haltT = 99; },
       tick(b, s, dt) { const d = b.data; if (d.swing) { d.sw += dt; const a = Math.sin(d.sw * .62) * .62 * d.dir; d.h0 = D + a - .36; d.h1 = D + a + .36; } else { const T = b.t; d.h0 = lerp(d.h0 ?? D, D - Math.floor(T) * TAU / 12, .15); d.h1 = lerp(d.h1 ?? D, D - Math.floor(T) * TAU / 60, .15); if (d.h0 < -20) { d.h0 += TAU * 3; b.t = 0; } } },
@@ -70,7 +70,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         if (ph) { for (let i = 0; i < 26 + ph * 6; i++) { const p = s.from('core'), a = i * 2.39996; s.bullet('inci', p.x, p.y, a, 5.6); s.bullet('kor', p.x, p.y, -a, 6.6); if (i % 3 === 0) snd(s, p.x, p.y); if (i === 18) stopTime(s, 1); yield .08; } } s.minions('turna', 3 + ph, 'arc', { both: true }); yield 1.4; b.openTo = .3; yield .2;
       } },
     // The glowing pole pulls ships and bends shots.
-    ikizkutup: { name: 'İkiz Kutup', sub: 'Birbirini çekip iten iki yarım', hp: 2100, phases: 3, w: 11, dist: 5.6, closed: .35,
+    ikizkutup: { name: 'İkiz Kutup', sub: 'Birbirini çekip iten iki yarım', hp: 2100, first: .88, slow: .88, phases: 3, w: 11, dist: 5.6, closed: .35,
       parts: [{ name: 'core', core: true, x: 0, y: 0, r: 1.6 }, { name: 'poleN', x: -4, y: 0, r: 1.7, hp: 210, share: .5 }, { name: 'poleS', x: 4, y: 0, r: 1.7, hp: 210, share: .5 }],
       muzzles: { core: [0, 0], poleN: [-4, -1.6], poleS: [4, -1.6] }, onPart: gift, onPhase(b, s) { mag(s, 0); b.data.pole = 0; b.data.apTo = 0; },
       tick(b, s, dt) { const d = b.data; d.ap = lerp(d.ap || 0, d.apTo || 0, 1 - Math.exp(-dt * 5)); b.parts[1].x = -4 - d.ap * 2.4; b.parts[2].x = 4 + d.ap * 2.4; },
@@ -82,7 +82,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         b.data.apTo = -.55; s.ev('sfx', { n: 'dive', x: b.x }); yield .35; s.ev('shake', { p: .6 }); ring(s, 'core', 'kor', 20 + ph * 4, 6.4); yield .5; ring(s, 'core', 'halka', 16 + ph * 4, 5.2, .1); b.data.apTo = 0; b.data.pole = 0; yield 1.5; b.openTo = .3; yield .2;
       } },
     // Weaves threads across the sky, then drops down on one.
-    dokumaci: { name: 'Dokumacı', sub: 'Yıldızların yerini ören', hp: 2180, phases: 3, w: 11, dist: 5.6, closed: .4,
+    dokumaci: { name: 'Dokumacı', sub: 'Yıldızların yerini ören', hp: 2180, first: .88, slow: .9, phases: 3, w: 11, dist: 5.6, closed: .4,
       parts: [{ name: 'core', core: true, x: 0, y: 1.1, r: 2 }, { name: 'legL', x: -4.4, y: -2.2, r: 1.15, hp: 170, share: .5 }, { name: 'legR', x: 4.4, y: -2.2, r: 1.15, hp: 170, share: .5 }],
       muzzles: { core: [0, .8], mouth: [0, -2.4], legL: [-4.6, -3.2], legR: [4.6, -3.2] }, onPart: gift,
       *script(b, s, ph) {
@@ -93,7 +93,7 @@ export default ({ TAU, D, lerp, clamp, go, home, tell, P, snd, fan, ring, spiral
         if (ph) { const dir = s.rand() < .5 ? -1 : 1; yield* spiral(s, 'mouth', 'yildizcik', 3, .8, 24 + ph * 4, 6, { turn: .18 * dir }, dir); } yield 1.1; b.openTo = .25; yield .2;
       } },
     // Shut, it bounces around. Sprung, the jester hangs out over you.
-    kutucu: { name: 'Kutudan Çıkan', sub: 'Kolunu kim çevirdi?', hp: 1650, phases: 3, w: 9, dist: 5.4, closed: .3,
+    kutucu: { name: 'Kutudan Çıkan', sub: 'Kolunu kim çevirdi?', hp: 1650, first: .88, slow: .9, phases: 3, w: 9, dist: 5.4, closed: .3,
       parts: [{ name: 'core', core: true, x: 0, y: -.4, r: 1.8 }, limb('gloveL', -3.4, -1.6, 1.2, 170), limb('gloveR', 3.4, -1.6, 1.2, 170)],
       muzzles: { core: [0, -1.4], low: [0, -2.6] }, onPart: gift, onPhase(b, s) { b.data.popTo = 0; for (const q of b.parts) q.down = 0; s.mods = { ...s.mods, mirror: 1 }; },
       tick(b, s, dt) { const d = b.data; d.v = ((d.v || 0) + ((d.popTo || 0) - (d.pop || 0)) * 160 * dt) * Math.exp(-dt * 7); d.pop = clamp((d.pop || 0) + d.v * dt, -.1, 1.25); b.parts[0].y = -.4 - 3.4 * d.pop; for (const q of b.parts) if (!q.core) { q.off = d.pop < .5; reach(b, s, q, dt, 5.6, 2); if (d.pop < .5) { q.x *= .3; q.y *= .3; } } },

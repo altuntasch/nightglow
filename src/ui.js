@@ -3,7 +3,7 @@
 // real controls do not, so drags on empty water reach the game.
 import { T, fmt, lang, LANGS } from './i18n.js';
 import { wordmark, lensAt, reflectionURL, sonFener, icon, EMBLEMS, FRAME, FRAME_THIN } from './ui-art.js';
-import { CHARACTERS, createPortrait, preloadPortraits } from './portraits.js';
+import { CHARACTERS, createPortrait, preloadPortraits } from './portraits.js'; import * as LB from './ui-log.js';
 
 const THEMES = [ // glow, second, glass rgb, deep rgb
   ['#66f0e2', '#5fb4ff', '9 46 62', '3 20 32'], ['#ffa38c', '#5fe6d6', '52 28 46', '22 10 22'],
@@ -42,7 +42,7 @@ HELP = [
   { id: 'kol', t: T('Oyun kolu'), rows: [[T('Uç'), T('<em>sol çubuk</em>'), T('Yön tuşları da olur.')], [T('Ateş'), kc('RT', 'A'), T('Basılı tut.')], [T('Hızlı kaçış'), kc('B', 'LT'), T('Kaçarken sana hiçbir şey dokunamaz.')], [T('Işık patlaması'), kc('Y', 'X'), T('Bütün mermileri ışığa çevirir.')], [T('Duraklat'), kc('Start')]], note: T('PlayStation kolunda A çarpı, B yuvarlak, X kare, Y üçgendir. Kol görünmüyorsa bir tuşuna bas.') },
   { id: 'dokun', t: T('Dokunmatik'), rows: [[T('Uç'), T('<em>sürükle</em>'), T('Parmağın nerede olursa olsun gemi hareketini izler, ateş kendiliğinden sürer.')], [T('Hızlı kaçış'), `<span class="kb">${icon('dash')}</span>`, T('Çift dokunmak ya da ikinci parmak da olur.')], [T('Işık patlaması'), `<span class="kb">${icon('nova')}</span>`, T('Bütün mermileri ışığa çevirir. Sayı, kaç tane kaldığını gösterir.')], [T('Duraklat'), `<span class="kb">${icon('pause')}</span>`, T('Sağ üst köşede.')]] },
   { id: 'bonus', t: T('Bonuslar'), icons: [['guc', T('Süreli bonuslar'), T('81. bölümden sonra çıkar. Üstünde simge taşıyan düşmanı vur, düşeni al.')], ['zincir', T('Kristal kabuk'), T('Düz ateşe dayanır. Çift güç, ışık patlaması ve havai fişek onu çabuk kırar.')], ['altin', T('Hazine kaçıran'), T('Altın saçarak uçar. Kaçmadan vurursan hazine ve bonus bırakır.')], ['simsek', T('Yeni silahlar'), T('Şimşek ve Hilal 81\'de, Havai fişek 121\'de, Güneş ışını 161\'de çıkar.')]] },
-  { id: 'isaret', t: T('İşaretler'), icons: [['can', T('Gemi'), T('Kaç gemin kaldığı. Hepsi giderse bölüm baştan başlar.')], ['kalkan', T('Kalkan'), T('Gemilerin altındaki çizgiler. Her biri bir darbeyi karşılar.')], ['nova', T('Işık patlaması'), T('Düşman vurdukça ve mermi sıyırdıkça halka dolar. Dolunca bir patlama kazanırsın.')], ['isik', T('Işık altını'), T('Vurduğun düşmandan düşer, sana kendi gelir. Atölyede gemini güçlendirir.')], ['boss', T('Kırmızı ve pembe mermi'), T('Düşman ateşi. Kaç. Turkuaz ve yeşil olanlar senin.')], ['kombo', T('Seri'), T('×2, ×3… Puanını katlar. Altındaki çizgi bitmeden yenisini vur.')], ['star', T('Yıldız'), T('Üç yıldız için gemi kaybetme, hiç darbe alma.')], ['igne', T('İğne'), T('Düz ve hızlı ateş. Aynı silahı topladıkça seviyesi artar.')], ['yelpaze', T('Yelpaze'), T('Geniş bir alana saçılır.')], ['mizrak', T('Mızrak'), T('Düşmanları ve kalkanları delip geçer.')], ['gudum', T('Ateş böceği'), T('Hedefini kendi bulur.')], ['cift', T('İkiz gemi'), T('Kaçırılan gemini kurtar, yan yana ateş edin.')]] },
+  { id: 'isaret', t: T('İşaretler'), icons: [['can', T('Gemi'), T('Kaç gemin kaldığı. Hepsi giderse bölüm baştan başlar.')], ['kalkan', T('Kalkan'), T('Mavi kutular. Her biri bir darbeyi karşılar.')], ['nova', T('Işık patlaması'), T('Düşman vurdukça ve mermi sıyırdıkça düğme dolar. Altın gibi parlayınca hazırdır.')], ['isik', T('Işık altını'), T('Vurduğun düşmandan düşer, sana kendi gelir. Atölyede gemini güçlendirir.')], ['boss', T('Kırmızı ve pembe mermi'), T('Düşman ateşi. Kaç. Turkuaz ve yeşil olanlar senin.')], ['kombo', T('Seri'), T('×2, ×3… Puanını katlar. Altındaki çizgi bitmeden yenisini vur.')], ['star', T('Yıldız'), T('Üç yıldız için gemi kaybetme, hiç darbe alma.')], ['igne', T('İğne'), T('Düz ve hızlı ateş. Aynı silahı topladıkça seviyesi artar.')], ['yelpaze', T('Yelpaze'), T('Geniş bir alana saçılır.')], ['mizrak', T('Mızrak'), T('Düşmanları ve kalkanları delip geçer.')], ['gudum', T('Ateş böceği'), T('Hedefini kendi bulur.')], ['cift', T('İkiz gemi'), T('Kaçırılan gemini kurtar, yan yana ateş edin.')]] },
 ];
 }
 const kc = (...k) => k.map(x => `<kbd class="kc">${x}</kbd>`).join('');
@@ -113,13 +113,13 @@ export class UI {
   }
 
   title(o = {}) {
-    this._boss = false; const { hasSave, continueLabel, version, codex, endless, endlessLocked } = this._ti = o; this._hasSave = !!hasSave;
+    this._boss = false; const { hasSave, continueLabel, version, log, pages, endless, endlessLocked } = this._ti = o; this._hasSave = !!hasSave;
     // first the ways to play, then the things to look at; the wide menu sets them as two columns
-    const items = [hasSave && line(T('Devam et'), 'continue', { hint: esc(continueLabel) }), line(hasSave ? T('Yeni oyun') : T('Oyuna başla'), 'new'), line(T('İki kişilik'), 'coop'), line(T('Bosslar'), 'bosses'), line(T('Hikâye'), 'hikaye'), endlessLocked ? line(T('Sonsuz gece'), '#locked', { hint: T('40. bölümü bitirince açılır'), cls: 'lk' }) : endless && line(T('Sonsuz gece'), 'endless'),
-      hasSave && line(T('Seyir haritası'), 'select', { cls: 'c2' }), codex && line(T('Seyir defteri'), 'codex', { cls: 'c2' }), !hasSave && line(T('Nasıl oynanır'), '#help', { cls: 'c2' }), line(T('Ayarlar'), 'settings', { cls: 'c2' }), line(T('Emeği geçenler'), 'credits', { cls: 'c2' })].filter(Boolean);
+    const items = [hasSave && line(T('Devam et'), 'continue', { hint: esc(continueLabel) }), line(hasSave ? T('Yeni oyun') : T('Oyuna başla'), 'new'), line(T('İki kişilik'), 'coop'), line(T('Bosslar'), 'bosses'), endlessLocked ? line(T('Sonsuz gece'), '#locked', { hint: T('40. bölümü bitirince açılır'), cls: 'lk' }) : endless && line(T('Sonsuz gece'), 'endless'),
+      hasSave && line(T('Seyir haritası'), 'select', { cls: 'c2' }), log && line(T('Seyir defteri'), 'log', { cls: 'c2', hint: pages ? T('{0} yeni sayfa', pages) : '' }), !hasSave && line(T('Nasıl oynanır'), '#help', { cls: 'c2' }), line(T('Ayarlar'), 'settings', { cls: 'c2' }), line(T('Emeği geçenler'), 'credits', { cls: 'c2' })].filter(Boolean);
     const el = this.#show('title', '', `
 <div class="wm" role="img" style="--ox:${lensAt()}%" aria-label="${T('Yakamoz: Son Yıldız Bekçisi')}"><div class="wm-halo"></div><div class="wm-beam"></div>${wordmark()}<div class="wm-sea">${Array.from({ length: 9 }, (_, i) => `<i style="--k:${i}"></i>`).join('')}</div>${sonFener()}</div>
-<nav class="menu${codex || endless || endlessLocked ? ' wide' : ''}">${items.join('')}</nav>
+<nav class="menu${log || endless || endlessLocked ? ' wide' : ''}">${items.join('')}</nav>
 ${version ? `<p class="ver">${/^\d/.test(version) ? T('Sürüm {0}', version) : esc(version)}</p>` : ''}`);
     el.querySelector('.wm-sea').style.setProperty('--refl', `url("${reflectionURL()}")`);
   }
@@ -131,11 +131,15 @@ ${version ? `<p class="ver">${/^\d/.test(version) ? T('Sürüm {0}', version) : 
 <footer class="foot">${btn(T('Geri'), 'back', { cls: 'ghost', ico: 'back' })}</footer>`, { focus: `[data-id=b${last || list[0].n}]` });
   }
 
-  storyBook(pages, v = this._sbv || 0) { // temporary: the whole script in order, with the level each line belongs to
-    this._sbp = pages; this._sbv = v; const N = w => { const c = CHARACTERS[w]; return c ? `<b style="--tone:${c.tone}">${esc(c.name)}</b>` : ''; }, L = a => a.map(l => `<p class="${CHARACTERS[l.who] ? '' : 'nr'}">${N(l.who)}${esc(l.text)}</p>`).join(''), part = (t, a) => a.length ? `<h5>${t}</h5>${L(a)}` : '';
-    let sec = ''; const list = pages.filter(p => Math.ceil(p.n / 40) === v + 1).map(p => { const h = p.sector !== sec ? `<h3>${esc(sec = p.sector)}<small>${esc(p.sub)}</small></h3>` : '', c = p.choice; return `${h}<article><h4><em>${p.n}</em>${esc(p.name)}${p.boss ? icon('boss') : ''}</h4>${part(T('Bölümden önce'), p.before)}${part(T('Uçarken'), p.during)}${part(T('Bölümden sonra'), p.after)}${c ? `<h5>${T('Seçim')}</h5>${L([c])}<ul>${c.options.map(o => `<li><strong>${esc(o.label)}</strong><span>${esc(o.hint)}</span>${L(o.reply)}${o.end ? `<div class="en"><i>Son: ${esc(o.end.title)}</i>${o.end.paragraphs.map(q => `<p class="nr">${esc(q)}</p>`).join('')}</div>` : ''}</li>`).join('')}</ul>` : ''}</article>`; }).join('');
-    this.#show('story', 'dim deep', `<header class="map-top">${btn(T('Geri'), 'back', { cls: 'ghost', ico: 'back' })}<h2>${T('Hikâye')}</h2><div class="voy" role="tablist" aria-label="${T('Yolculuk')}">${VOYAGES.map(([a, b], i) => `<button type="button" role="tab" aria-selected="${i === v}" data-e="#sbook" data-v="${i}" data-id="sb${i}"><small>${a}</small><span>${b}</span></button>`).join('')}</div><i></i></header><div class="sbk scroll" tabindex="0">${list}</div>`, { focus: `[data-id=sb${v}]` });  this.screen.dataset.mode = innerWidth < innerHeight ? 'col' : 'sheet';
+  /* ---------------------------------------------------------------- the logbook: shelf of chapters, one chapter, awards; creatures and weapons use codex() */
+  log(ch, at) {
+    this._lg = ch; const n = ch.filter(c => c.state === 2).length, cur = at ?? (ch.find(c => c.fresh) || [...ch].reverse().find(c => c.state) || ch[0]).i;
+    const el = this.#show('log', 'dim deep', `${LB.head('log', `${n} / ${ch.length}`)}<div class="shelf scroll">${LB.shelf(ch, VOYAGES, THEMES, esc)}</div>`, { focus: `[data-id=c${cur}]` });
+    const box = el.querySelector('.shelf'), b = el.querySelector(`[data-id=c${cur}]`); box.scrollTop += b.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight * .3;
   }
+  chapter(c, prev, next) { const el = this.#show('chapter', '', LB.chapter(c, VOYAGES[Math.floor(c.i / VOYAGE)][1], prev, next, esc), { focus: '[data-id=bk]' }); LB.faces(el); }
+  awards(d) { const n = d.items.filter(a => a.got).length; this.#show('awards', 'dim deep', `${LB.head('awards', `${n} / ${d.items.length}`)}${LB.awards(d, esc)}`, { focus: '[data-id=tawards]' }); }
+  codexLevel(n) { const e = this.screen?.querySelector('.cx-lv'); if (e) [...e.children].forEach((b, i) => b.classList.toggle('on', i < n)); }
 
   difficulty({ coop } = {}) {
     const o = [['hikaye', 'sakin', T('Hikâye'), T('Beş gemi, yavaş mermiler. Her bölüme bir kalkanla başlarsın.')], ['klasik', 'dalga', T('Klasik'), T('Üç gemi. İlk yolculuk için önerilen denge.')], ['usta', 'firtina', T('Usta'), T('İki gemi, dayanıklı düşmanlar, hızlı mermiler. Puanlar 1,6 kat.')]];
@@ -211,13 +215,12 @@ ${l.unlocked ? btn(T('Oyna'), 'play', { cls: 'primary', p: { n } }) : `<span cla
   }
 
   /* ---------------------------------------------------------------- settings */
-  settings(d, ach = this._ach) {
-    this._set = { ...d, lang }; this._ach = ach;
+  settings(d) {
+    this._set = { ...d, lang };
     const sl = (k, t, s) => `<div class="row"><span id="l-${k}">${t}${s ? `<small>${s}</small>` : ''}</span><div class="slider" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="0" aria-valuemax="100" data-k="${k}"><div class="tk"><i></i></div><b></b></div></div>`;
     const tg = (k, t, s) => `<button type="button" class="row tgl" role="switch" data-k="${k}" data-e="#toggle" data-id="${k}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i class="sw"></i></button>`;
     const has = k => k in d && d[k] !== undefined, q = [['auto', T('Otomatik')], [0, T('Düşük')], [1, T('Orta')], [2, T('Yüksek')], [3, 'Ultra']];
     this.#show('settings', 'dim', `<div class="plate sheet"><header><h2>${T('Ayarlar')}</h2></header><div class="scroll">
-${ach ? `<section><button type="button" class="row tgl" data-e="#ach" data-id="ach"><span>${T('Başarımlar')}<small>${T('{0} / {1} kazanıldı', ach.items.filter(a => a.got).length, ach.items.length)}</small></span>${icon('next')}</button></section>` : ''}
 <section><div class="row col" data-k="lang"><span>${T('Dil')}${lang === 'en' ? '' : '<small>Language</small>'}</span><div class="seg" role="radiogroup" aria-label="${T('Dil')}">${LANGS.map(([v, t]) => `<button type="button" role="radio" lang="${v}" data-e="#lang" data-v="${v}" data-id="l${v}">${t}</button>`).join('')}</div></div></section>
 <section>${sl('music', T('Müzik'))}${sl('sfx', T('Efekt sesleri'))}</section>
 <section><div class="row col" data-k="quality"><span>${T('Görüntü kalitesi')}<small>${T('Takılırsa düşür.')}</small></span><div class="seg" role="radiogroup" aria-label="${T('Görüntü kalitesi')}">${q.map(([v, t]) => `<button type="button" role="radio" data-e="#seg" data-v="${v}" data-id="q${v}">${t}</button>`).join('')}</div></div>
@@ -231,13 +234,6 @@ ${typeof d.shake === 'number' ? sl('shake', T('Sarsıntı'), T('Patlamalarda ekr
       s.onpointerdown = e => { s.setPointerCapture(e.pointerId); this.#focus(s, true); set(e); }; s.onpointermove = e => { if (s.hasPointerCapture(e.pointerId)) set(e); };
     });
     this.#setPaint();
-  }
-  /* what the pilot has reached so far; opens over the settings and goes back there */
-  #achs() {
-    const { groups, items } = this._ach, n = items.filter(a => a.got).length;
-    this.#show('ach', 'dim deep', `<header class="top"><h2>${T('Başarımlar')}</h2><p>${T('{0} / {1} kazanıldı', n, items.length)}</p><i class="ab" style="--v:${n / items.length}"></i></header>
-<div class="acl scroll" tabindex="0">${groups.map((g, i) => `<section><h3>${esc(g)}</h3><div>${items.filter(a => a.g === i).map(a => `<article class="${a.got ? 'on' : ''}"><span class="am">${icon(a.icon)}</span><div><strong>${esc(a.name)}</strong><p>${esc(a.text)}</p>${!a.got && a.goal > 1 ? `<i class="ab" style="--v:${a.val / a.goal}"></i><small>${num(a.val)} / ${num(a.goal)}</small>` : ''}</div>${a.got ? icon('check', 'ok') : ''}</article>`).join('')}</div></section>`).join('')}</div>
-<footer class="foot">${btn(T('Geri'), '#achend', { cls: 'ghost', ico: 'back' })}</footer>`);
   }
   #setVal(k, v) { if (this._set[k] === v) return; this._set[k] = v; this.#setPaint(); this.#out('setting', { key: k, value: v }); }
   #setPaint() {
@@ -310,12 +306,12 @@ ${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</spa
   }
 
   /* ---------------------------------------------------------------- the log of creatures: the game turns the model in the free water */
-  codex({ entries = [], index = 0 }) {
-    this._cx = { entries, i: clamp(index | 0, 0, Math.max(0, entries.length - 1)) }; const G = { enemy: T('Derinliler'), boss: T('Büyükler'), ship: T('Gemiler') }; let k = null;
+  codex({ entries = [], index = 0, tab = 'codex' }) {
+    this._cx = { entries, i: clamp(index | 0, 0, Math.max(0, entries.length - 1)) }; const G = { enemy: T('Derinliler'), boss: T('Büyükler'), ship: T('Gemiler'), weapon: T('Silahlar'), buff: T('Bonuslar') }; let k = null;
     const rows = entries.map((e, i) => `${e.kind !== k ? `<h3>${G[k = e.kind] || ''}</h3>` : ''}<button type="button" class="cx${e.seen ? '' : ' un'}" data-e="#cx" data-i="${i}">${e.seen ? esc(e.name) : T('Bilinmeyen')}</button>`).join('');
-    const el = this.#show('codex', '', `<div class="cx-free"></div><div class="cx-col"><header>${btn(T('Geri'), 'back', { cls: 'ghost', ico: 'back' })}<h2>${T('Seyir defteri')}</h2></header>
+    const el = this.#show('codex', '', `<div class="cx-free"></div>${LB.head(tab, `${entries.filter(e => e.seen).length} / ${entries.length}`)}<div class="cx-col">
 <div class="cx-list">${rows}</div><article class="cx-cap" aria-live="polite"></article>
-<div class="cx-step"><button type="button" class="rb" data-e="#prev" aria-label="${T('Önceki')}">${icon('next', 'flip')}</button><span></span><button type="button" class="rb" data-e="#next" aria-label="${T('Sonraki')}">${icon('next')}</button></div></div>`, { keep: true });
+<div class="cx-step"><button type="button" class="rb" data-e="#prev" aria-label="${T('Önceki')}">${icon('next', 'flip')}</button><span></span><button type="button" class="rb" data-e="#next" aria-label="${T('Sonraki')}">${icon('next')}</button></div></div>`);
     const free = el.querySelector('.cx-free'); let x = null; // drag on open water spins the model
     free.addEventListener('pointerdown', e => { x = e.clientX; free.setPointerCapture(e.pointerId); free.classList.add('grab'); });
     free.addEventListener('pointermove', e => { if (x === null) return; const dx = e.clientX - x; if (dx) { x = e.clientX; this.#out('codexSpin', { dx }); } });
@@ -332,7 +328,7 @@ ${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</spa
     const L = list.getBoundingClientRect(), r = b.getBoundingClientRect(); list.scrollBy({ left: r.left + r.width / 2 - L.left - L.width / 2, top: r.top + r.height / 2 - L.top - L.height / 2, behavior: jump || reduced.matches ? 'instant' : 'smooth' });
     el.querySelector('.cx-step span').textContent = `${C.i + 1} / ${C.entries.length}`;
     const cap = el.querySelector('.cx-cap'); cap.scrollTop = 0; cap.classList.toggle('un', !e.seen);
-    cap.innerHTML = e.seen ? `<h2>${esc(e.name)}</h2>${e.sub ? `<p class="cx-sub">${esc(e.sub)}</p>` : ''}<p class="cx-t">${esc(e.text)}</p>${e.stats?.length ? `<dl class="cx-st">${e.stats.map(s => `<div><dt>${esc(s.label)}</dt><dd>${typeof s.value === 'number' ? num(s.value) : esc(s.value)}</dd></div>`).join('')}</dl>` : ''}` : `<h2>${T('Bilinmeyen')}</h2><p class="cx-t">${T('Onu ilk kez yendiğinde bu sayfa dolacak.')}</p>`;
+    cap.innerHTML = e.seen ? `<h2>${esc(e.name)}</h2>${e.sub ? `<p class="cx-sub">${esc(e.sub)}</p>` : ''}<p class="cx-t">${esc(e.text)}</p>${e.kind === 'weapon' ? `<p class="cx-lv" aria-label="${T('Silah kademeleri')}"><b>I</b><b>II</b><b>III</b><b>IV</b></p>` : ''}${e.stats?.length ? `<dl class="cx-st">${e.stats.map(s => `<div><dt>${esc(s.label)}</dt><dd>${typeof s.value === 'number' ? num(s.value) : esc(s.value)}</dd></div>`).join('')}</dl>` : ''}` : `<h2>${T('Bilinmeyen')}</h2><p class="cx-t">${e.from ? T('Onu ilk kez topladığında bu sayfa dolacak.') : T('Onu ilk kez yendiğinde bu sayfa dolacak.')}</p>`;
     if (!jump && !reduced.matches) cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
   }
 
@@ -362,13 +358,13 @@ ${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</spa
   #focus(b, silent) { if (!b) return; if (!silent && b !== this._foc) this.#snd('move'); this.#mark(b); b.focus({ preventScroll: true }); if (!b.classList.contains('node') && b.closest('.scroll')) b.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' }); }
   #click(e) {
     const b = e.target.closest('[data-e]'); if (!b || b.closest('[inert]')) return; const ev = b.dataset.e;
-    if (ev === '#sbook') { this.#snd('move'); return this.storyBook(this._sbp, +b.dataset.v); }
+    if (ev === '#here') return;
     if (ev === '#page') { this.#snd('move'); return this.#mapPage(+b.dataset.v); }
     if (ev === '#locked') return this.#snd('no');
     if (ev === '#cx') return this.#cxGo(+b.dataset.i);
     if (ev === '#prev' || ev === '#next') return this.#cxGo(this._cx.i + (ev === '#next' ? 1 : -1));
     if (ev === '#help') { this.#snd('ok'); return this.#help(); } if (ev === '#helpend') { this.#snd('back'); return this.#helpEnd(); } if (ev === '#tab') { this.#snd('move'); return this.#helpTab(+b.dataset.v); }
-    if (ev === '#ach') { this.#snd('ok'); return this.#achs(); } if (ev === '#achend') { this.#snd('back'); return this.settings(this._set); }
+    
     if (ev === '#toggle') { this.#snd('ok'); return this.#setVal(b.dataset.k, !this._set[b.dataset.k]); }
     if (ev === '#lang') { this.#snd('ok'); if (b.dataset.v !== lang) { this.#out('setting', { key: 'lang', value: b.dataset.v }); this.settings({ ...this._set }); this.#focus(this.screen.querySelector(`[data-id=l${lang}]`), true); } return; }
     if (ev === '#seg') { this.#snd('ok'); const v = b.dataset.v; return this.#setVal('quality', v === 'auto' ? v : +v); }
@@ -383,15 +379,18 @@ ${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</spa
     if (dir === 'ok') {
       if (this._rep || now - this._t0 < 320) return true; // a held fire button must not click through a fresh screen
       if (this._adv && this.name === 'ending' && !this.#items().length) { this._adv(); return true; }
+      if (this.name === 'chapter') { const bx = this.screen.querySelector('.lc'); if (bx.scrollTop + bx.clientHeight < bx.scrollHeight - 8) this.nav('down'); else this.screen.querySelector('[data-id=nx]').click(); return true; }
       const f = this._foc; if (f?.classList.contains('node')) { const l = this._map.levels[this._map.sel - 1]; if (l.unlocked) { this.#snd('ok'); this.#out('play', { n: l.n }); } else this.#snd('no'); } else if (f?.getAttribute('role') !== 'slider') f?.click(); return true;
     }
-    if (dir === 'back' && this.name === 'ach') { this.#snd('back'); this.settings(this._set); return true; }
     if (dir === 'back' && this.name === 'help') { this.#snd('back'); this.#helpEnd(); return true; }
-    if (dir === 'back') { const m = { pause: 'resume', settings: 'back', map: 'back', difficulty: 'back', credits: 'back', codex: 'back', bosses: 'back', story: 'back' }[this.name]; if (m) { this.#snd('back'); this.#out(m); } else if (this.name === 'ending' && !this.#items().length) this._endJump?.(); return true; }
+    if (dir === 'back') { const m = { pause: 'resume', settings: 'back', map: 'back', difficulty: 'back', credits: 'back', codex: 'back', bosses: 'back', log: 'back', chapter: 'back', awards: 'back' }[this.name]; if (m) { this.#snd('back'); this.#out(m); } else if (this.name === 'ending' && !this.#items().length) this._endJump?.(); return true; }
     const f = this._foc, dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0, dy = dir === 'up' ? -1 : dir === 'down' ? 1 : 0;
     if (f?.getAttribute('role') === 'slider' && dx) { const k = f.dataset.k; this.#setVal(k, Math.round(clamp((+this._set[k] || 0) + dx * .05, 0, 1) * 20) / 20); return true; }
-    if (this.name === 'story') { if (dx) this.storyBook(this._sbp, clamp(this._sbv + dx, 0, VOYAGES.length - 1)); else this.screen.querySelector('.sbk').scrollBy({ top: dy * innerHeight * .45, behavior: 'smooth' }); return true; }
-    if (this.name === 'ach') { if (dy) this.screen.querySelector('.acl').scrollBy({ top: dy * innerHeight * .4, behavior: 'smooth' }); return true; }
+    if (this.name === 'chapter') { // up and down reads, sideways turns to the next chapter
+      const bx = this.screen.querySelector('.lc'); if (dy) bx.scrollBy({ top: dy * bx.clientHeight * .45, behavior: reduced.matches ? 'instant' : 'smooth' }); else this.screen.querySelector(`[data-id=${dx > 0 ? 'nx' : 'pv'}]`).click(); return true;
+    }
+    if (dx && (this.name === 'awards' || this.name === 'codex' && !this._cxRow())) { const t = [...this.screen.querySelectorAll('.lb-tabs button')], i = t.findIndex(b => b.getAttribute('aria-selected') === 'true'); t[i + dx]?.click(); return true; }
+    if (this.name === 'awards') { this.screen.querySelector('.acl').scrollBy({ top: dy * innerHeight * .4, behavior: 'smooth' }); return true; }
     if (this.name === 'help') { // sideways turns the page, up and down reads it first and then reaches the button
       const bx = this.screen.querySelector('.hp-b'), ok = this.screen.querySelector('[data-id=ok]');
       if (dx) { const i = this._tab + dx; if (i >= 0 && i < HELP.length) { this.#snd('move'); this.#helpTab(i); } }
@@ -408,6 +407,7 @@ ${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</spa
     if (!best && dy) { const i = it.indexOf(f); if (['title', 'pause'].includes(this.name)) best = it[(i + dy + it.length) % it.length]; }
     if (best) this.#focus(best); return true;
   }
+  _cxRow() { return innerHeight > innerWidth; } // on an upright screen the list of the codex lies on its side
   #mapNav(dx, dy) {
     const M = this._map, i = M.sel - 1, p = M.pos[i]; let best = -1, bs = .3;
     for (const j of [i - 1, i + 1]) { const q = M.pos[j]; if (!q) continue; const vx = q[0] - p[0], vy = q[1] - p[1], d = (vx * dx + vy * dy) / Math.hypot(vx, vy); if (d > (dy ? .8 : bs)) { bs = d; best = j; } }
@@ -467,15 +467,14 @@ ${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</spa
 
   /* ================================================================ HUD */
   #buildHud() {
-    const pl = p => `<div class="pl p${p}"><div class="gauge"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="g0" cx="50" cy="50" r="47"/><circle class="g1" cx="50" cy="50" r="33"/><path class="gt" d="${Array.from({ length: 28 }, (_, i) => { const a = (135 + i * 10) * Math.PI / 180, r = i % 9 ? 35.5 : 34; return `M${(50 + Math.cos(a) * 37.5).toFixed(1)} ${(50 + Math.sin(a) * 37.5).toFixed(1)}L${(50 + Math.cos(a) * r).toFixed(1)} ${(50 + Math.sin(a) * r).toFixed(1)}`; }).join('')}"/><path class="gb" d="M20.3 79.700A42 42 0 1 1 79.700 79.700"/><path class="ga" pathLength="100" d="M20.300 79.700A42 42 0 1 1 79.700 79.700"/></svg><span class="wi"></span><b class="wl2"></b></div>
-<div class="vit"><div class="lv">${icon('can').repeat(5)}<b></b></div><div class="sh">${'<i></i>'.repeat(4)}</div><div class="nv">${icon('nova').repeat(6)}</div><div class="bfs"></div></div></div>`;
+    const pl = p => `<div class="pl p${p}"><div class="vit"><div class="lv">${icon('can').repeat(4)}<b></b></div><div class="sh">${icon('kalkan')}${'<i><u></u></i>'.repeat(4)}</div><div class="wp"><span class="wi"></span>${'<i></i>'.repeat(4)}</div><div class="bfs"></div></div></div><div class="acts a${p}">${['nova', 'dash'].map(k => `<div class="act ${k}">${dial(k)}<kbd></kbd></div>`).join('')}</div>`;
     this.elHud.innerHTML = `<div class="h-tl"><div class="score">0</div><div class="cmb"><b></b><i></i></div></div>
 <div class="h-tc"><div class="boss" role="progressbar" data-al="Düşmanın canı"><div class="bs-n"><b></b><span></span></div><div class="bs-b"><i class="lag"></i><i class="cur"></i><u></u></div></div></div>
 <div class="h-tr"><div class="lvl"></div><div class="shd">${icon('isik')}<b>0</b></div><button type="button" class="rb ps" data-al="Duraklat" tabindex="-1">${icon('pause')}</button></div>
 <div class="comm"><div class="cm-p"></div><div class="cm-t"><b></b><p></p></div></div>${pl(1)}${pl(2)}`;
     const q = s => this.elHud.querySelector(s); this.elComm = q('.comm'); this.elCommN = q('.cm-t b'); this.elCommT = q('.cm-t p');
     this._E = { score: q('.score'), cmb: q('.cmb'), cb: q('.cmb b'), ct: q('.cmb i'), lvl: q('.lvl'), shd: q('.shd b'), boss: q('.boss'), bn: q('.bs-n b'), bs: q('.bs-n span'), bc: q('.bs-b .cur'), bl: q('.bs-b .lag'), bt: q('.bs-b u'),
-      p: [1, 2].map(p => { const r = q('.p' + p); return { r, ga: r.querySelector('.ga'), gauge: r.querySelector('.gauge'), wi: r.querySelector('.wi'), wl: r.querySelector('.wl2'), lv: [...r.querySelectorAll('.lv svg')], ln: r.querySelector('.lv b'), sh: [...r.querySelectorAll('.sh i')], nv: [...r.querySelectorAll('.nv svg')], bf: r.querySelector('.bfs') }; }) };
+      p: [1, 2].map(p => { const r = q('.p' + p), all = s => [...r.querySelectorAll(s)], a = q('.a' + p); return { r, wi: r.querySelector('.wi'), wp: all('.wp i'), lv: all('.lv svg'), ln: r.querySelector('.lv b'), sh: all('.sh i'), bf: r.querySelector('.bfs'), nova: a.querySelector('.nova'), dash: a.querySelector('.dash') }; }) };
     q('.ps').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); this.#out('pause'); });
   }
   hud(v) { this.elHud.classList.toggle('on', !!v); this.elTouch.classList.toggle('live', !!v); if (!v) this.elFloats.classList.add('off'); else this.elFloats.classList.remove('off'); }
@@ -488,16 +487,24 @@ ${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</spa
     if (d.level !== H.level) { H.level = d.level; E.lvl.textContent = typeof d.level === 'number' ? T('{0}. bölüm', d.level) : d.level ?? ''; }
     const co = !!d.coop; if (co !== H.co) { H.co = co; this.root.classList.toggle('coop', co); }
     for (let p = 0; p < (co ? 2 : 1); p++) {
-      const P = E.p[p], h = H[p] ||= {}, L = d.lives?.[p], S = d.shield?.[p] ?? 0, W = d.weapon?.[p], en = Math.round(clamp(d.energy?.[p] ?? 0, 0, 1) * 100), N = d.novas?.[p] ?? 0;
-      if (L !== h.L) { if (L < h.L) this.#hurt(P.r); h.L = L; const n = L ?? 0; for (let i = 0; i < 5; i++) P.lv[i].classList.toggle('on', n > 3 ? i === 0 : i < n); P.ln.textContent = n > 3 ? '×' + n : ''; P.r.classList.toggle('gone', L == null || L <= 0 && co); P.r.classList.toggle('low', n === 1); }
-      if (S !== h.S) { h.S = S; for (let i = 0; i < 4; i++) P.sh[i].classList.toggle('on', i < S); }
-      if (N !== h.N) { h.N = N; for (let i = 0; i < 6; i++) P.nv[i].classList.toggle('on', i < N); }
-      if (en !== h.en) { h.en = en; P.ga.style.strokeDashoffset = 100 - en; const f = en >= 100; if (f !== h.full) { h.full = f; P.gauge.classList.toggle('full', f); } }
+      const P = E.p[p], h = H[p] ||= {}, L = d.lives?.[p], S = d.shield?.[p] ?? 0, W = d.weapon?.[p], LM = Math.max(d.livesMax || 3, L || 0), SM = Math.max(d.shieldMax || 3, S), M = Math.round(clamp(d.mend?.[p] || 0, 0, 1) * 20);
+      if (L !== h.L || LM !== h.LM) { if (L < h.L) this.#hurt(P.r); h.L = L; h.LM = LM; const n = L ?? 0, many = LM > 4; P.lv.forEach((e, i) => { e.classList.toggle('slot', many ? i === 0 : i < LM); e.classList.toggle('on', i < n); }); P.ln.textContent = many ? '×' + n : ''; P.r.classList.toggle('gone', L == null || L <= 0 && co); P.r.classList.toggle('low', n === 1); }
+      if (S !== h.S || SM !== h.SM || M !== h.M) { if (S > h.S) this.#gain(P.sh[S - 1]); h.S = S; h.SM = SM; h.M = M; P.sh.forEach((e, i) => { e.classList.toggle('slot', i < SM); e.classList.toggle('on', i < S); e.firstChild.style.transform = `scaleX(${i < S ? 1 : i === S ? M / 20 : 0})`; }); }
+      this.#nova(P.nova, d.energy?.[p] ?? 0, d.novas?.[p] ?? 0, d.novaMax || 2); this.#dash(P.dash, d.dash?.[p] ?? 1);
       const bl = d.buffs?.[p] || []; let key = ''; for (let i = 0; i < bl.length; i += 2) key += bl[i] + ' '; if (key !== h.bk) { h.bk = key; P.bf.innerHTML = key.trim().split(' ').filter(Boolean).map(k => `<span class="bf">${icon(k)}<i></i></span>`).join(''); }
       for (let i = 0; i < bl.length; i += 2) { const e = P.bf.children[i / 2], v = Math.round(bl[i + 1] * 50); if (e && e._v !== v) { e._v = v; e.lastChild.style.transform = `scaleX(${v / 50})`; e.classList.toggle('low', v < 12); } }
-      const wi = W?.id, wl = W?.level; if (wi !== h.wi) { h.wi = wi; P.wi.innerHTML = wi ? icon(wi) : ''; } if (wl !== h.wl) { h.wl = wl; P.wl.textContent = ROMAN[clamp(wl | 0, 0, 10)]; }
+      const wi = W?.id, wl = W?.level; if (wi !== h.wi) { h.wi = wi; P.wi.innerHTML = wi ? icon(wi) : ''; } if (wl !== h.wl) { h.wl = wl; P.wp.forEach((e, i) => e.classList.toggle('on', i < wl)); }
     }
   }
+  #gain(e) { if (e && !reduced.matches) e.animate([{ filter: 'brightness(2.6)' }, { filter: 'none' }], 500); }
+  /** the burst: the liquid and the ring show the charge on its way, the pips the bursts in hand */
+  #nova(el, energy, n, max) {
+    const s = el._s ||= {}, v = n >= max ? 50 : Math.round(clamp(energy, 0, 1) * 50); if (v !== s.v) { s.v = v; el.style.setProperty('--v', 100 - v * 2); el.style.setProperty('--f', 1 - v / 50); }
+    if (n !== s.n || max !== s.max) { const pips = el.querySelector('.pips'); if (max !== s.max) pips.innerHTML = '<b></b>'.repeat(max); if (n > s.n) this.#gain(el.querySelector('.in')); s.n = n; s.max = max; [...pips.children].forEach((b, i) => b.classList.toggle('on', i < n)); el.classList.toggle('ready', n > 0); }
+  }
+  #dash(el, q) { const s = el._s ||= {}, v = Math.round(clamp(q, 0, 1) * 24); if (v === s.v) return; if (v === 24 && s.v < 24) this.#gain(el.querySelector('.in')); s.v = v; el.style.setProperty('--v', 100 - v / 24 * 100); el.classList.toggle('ready', v === 24); el.querySelectorAll('.chv path').forEach((p, i) => p.classList.toggle('on', v >= (i + 1) * 8)); }
+  /** key names under the dials; none on a touch screen or with two players */
+  keys(nova = '', dash = '') { const k = nova + dash; if (k === this._keys) return; this._keys = k; const P = this._E.p[0]; P.nova.lastChild.textContent = nova; P.dash.lastChild.textContent = dash; }
   #hurt(r) { if (!reduced.matches) r.animate([{ filter: 'brightness(3) saturate(.3)' }, { filter: 'none' }], 420); }
   bossBar(b) {
     const E = this._E, H = this._B ||= {}; if (!b) { if (H.on) { H.on = false; E.boss.classList.remove('on'); } return; }
@@ -526,16 +533,14 @@ ${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</spa
   }
 
   #buildTouch() {
-    this.elTouch.innerHTML = `<button type="button" class="rb dsh" data-al="Hızlı kaçış" tabindex="-1"><svg viewBox="0 0 100 100" class="rg" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="v" pathLength="100" cx="50" cy="50" r="46"/></svg>${icon('dash')}</button><button type="button" class="rb nov" data-al="Işık patlaması" tabindex="-1"><svg viewBox="0 0 100 100" class="rg" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="v" pathLength="100" cx="50" cy="50" r="46"/></svg>${icon('nova')}<b></b></button>`;
+    this.elTouch.innerHTML = `<button type="button" class="rb act dash dsh" data-al="Hızlı kaçış" tabindex="-1">${dial('dash')}</button><button type="button" class="rb act nova nov" data-al="Işık patlaması" tabindex="-1">${dial('nova')}</button>`;
     const [d, n] = this._TB = [...this.elTouch.querySelectorAll('.rb')]; this._T = {};
     for (const [b, e] of [[d, 'dash'], [n, 'nova']]) b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); this.#out(e); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); });
   }
-  // dash, nova: false hides the button, true shows it ready, 0..1 for dash is its recharge, a whole number for nova is the count left.
-  touchControls({ visible, dash = true, nova = true } = {}) {
-    const T = this._T, [d, n] = this._TB; if (T.v !== !!visible) { T.v = !!visible; this.elTouch.classList.toggle('on', T.v); this.root.classList.toggle('touching', T.v); }
-    const dv = dash === true ? 100 : dash === false ? -1 : Math.round(clamp(dash, 0, 1) * 50) * 2; if (dv !== T.d) { T.d = dv; d.hidden = dv < 0; d.classList.toggle('ready', dv >= 100); d.style.setProperty('--v', 100 - Math.max(0, dv)); }
-    const nv = nova === true ? 1 : nova === false ? -1 : nova; if (nv !== T.n) { T.n = nv; n.hidden = nv < 0; n.classList.toggle('ready', nv > 0); n.style.setProperty('--v', nv > 0 ? 0 : 100); n.lastElementChild.textContent = typeof nova === 'number' && nova > 0 ? nova : ''; }
+  touchControls({ visible, dash = 1, energy = 0, nova = 0, max = 2 } = {}) {
+    const T = this._T, [d, n] = this._TB; if (T.v !== !!visible) { T.v = !!visible; this.elTouch.classList.toggle('on', T.v); this.root.classList.toggle('touching', T.v); } if (T.v) { this.#dash(d, +dash); this.#nova(n, energy, +nova, max); }
   }
   dispose() { removeEventListener('keydown', this._kd, true); removeEventListener('keyup', this._ku, true); removeEventListener('resize', this._rs); this._stop?.(); this.clearDialog(); this.root.innerHTML = ''; }
 }
+const dial = k => `<svg viewBox="0 0 100 100" class="rg" aria-hidden="true"><circle class="o" cx="50" cy="50" r="45"/><circle class="t" cx="50" cy="50" r="45"/><circle class="v" pathLength="100" cx="50" cy="50" r="45"/></svg><span class="in">${k === 'nova' ? '<i></i>' : ''}</span>${k === 'nova' ? icon('nova') + '<span class="pips"></span>' : '<svg class="chv" viewBox="0 0 46 46" aria-hidden="true"><path d="M10 41 23 30 36 41"/><path d="M10 30 23 19 36 30"/><path d="M10 19 23 8 36 19"/></svg>'}`;
 const ICONS = Object.fromEntries('igne yelpaze mizrak gudum ates hiz kalkan miknatis nova cift sans kombo kanat sure darbe onarim'.split(' ').map(k => [k, 1]));
