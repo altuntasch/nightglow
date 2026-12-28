@@ -29,7 +29,7 @@ export function readChapter(s, i) { for (const l of TOLD) if (l.sector === i && 
 const NOTES = {
   igne: 'Yola bununla çıktık. Hiçbir özelliği yok, hiç de yarı yolda bırakmadı.', yelpaze: 'Nişan almayı sevmeyenler için. Pusula bunu bana özellikle önerdi.', mizrak: 'Birini vurur, arkasındakine de uğrar.', gudum: 'Hedefi kendileri buluyor. Bana yalnız yön göstermek kalıyor, o da gerekmiyor.',
   simsek: 'Birine değiyor, yanındakine haber veriyor.', hilal: 'Attığım tek şey ki geri geliyor.', fisek: 'Bayramdan kalmış. Düşman için pek bayram sayılmaz.', isin: 'Güneşi geri alana kadar ödünç kullanıyoruz.',
-  guc: 'Bütün lambalar aynı anda yanıyor. Dokuz saniyelik cesaret.', kure: 'Etrafımda dönen üç arkadaş. Mermileri benden önce karşılıyorlar.', yavas: 'Herkes yavaşlıyor, ben hariç. Pusula hariç de olabilirdi.', altin: 'Bir süre her şeyden altın yağıyor. Nedenini sormadım.', zincir: 'Biri patlayınca yanındaki de dayanamıyor.', ayna: 'Bana atılanı kibarca geri veriyorum.',
+  guc: 'Bütün lambalar aynı anda yanıyor. Dokuz saniyelik cesaret.', kure: 'Etrafımda dönen üç arkadaş. Mermileri benden önce karşılıyorlar.', yavas: 'Herkes yavaşlıyor, ben hariç. Pusula hariç de olabilirdi.', altin: 'Bir süre her şeyden yıldız yağıyor. Nedenini sormadım.', zincir: 'Biri patlayınca yanındaki de dayanamıyor.', ayna: 'Bana atılanı kibarca geri veriyorum.',
 };
 export function arsenalEntries(s) {
   const t = s.tot || {}, from = id => (NEW_WEAPONS.find(w => w.id === id) || BUFFS.find(b => b.id === id) || { from: 1 }).from;

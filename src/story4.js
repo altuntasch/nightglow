@@ -44,7 +44,7 @@ export const after = {
 };
 export const choices = {
   140: { speaker: 'pusula', text: 'Deniz\'in gemisi göle düşüyor. Ne yapıyoruz?',
-    options: [{ id: 'mercy8', label: 'Yakala', hint: 'Deniz bundan sonra yanında uçar.' }, { id: 'take8', label: 'Yoluna devam et', hint: 'Hemen 600 ışık kazanırsın.' }],
+    options: [{ id: 'mercy8', label: 'Yakala', hint: 'Deniz bundan sonra yanında uçar.' }, { id: 'take8', label: 'Yoluna devam et', hint: 'Hemen 600 yıldız kırığı kazanırsın.' }],
     reply: { mercy8: [y('Beni neden tuttun?'), a('Düşüyordun.')], take8: [p('Paraşütü açıldı. Ama arkamızdan bakıyor.')] } },
   160: { speaker: 'deniz', text: 'Kafes açıldı. Şimdi yıldızları kim koruyacak?',
     options: [{ id: 'endKafes', label: 'Bırak uçsunlar', hint: 'Yıldızlar kimsenin değil.' }, { id: 'endKopru', label: 'İkimiz birlikte', hint: 'Duvarı yıkalım, köprü yapalım.' }] },

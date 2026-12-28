@@ -28,13 +28,13 @@ export const after = {
 };
 export const choices = {
   10: { speaker: 'pusula', text: 'Tahtın altında yaralı bir yavru var.',
-    options: [{ id: 'mercy1', label: 'Bırak gitsin', hint: 'Bundan sonra daha çok silah ve kalkan düşer.' }, { id: 'take1', label: 'Işığını al', hint: 'Hemen 150 ışık kazanırsın.' }],
+    options: [{ id: 'mercy1', label: 'Bırak gitsin', hint: 'Bundan sonra daha çok silah ve kalkan düşer.' }, { id: 'take1', label: 'Işığını al', hint: 'Hemen 150 yıldız kırığı kazanırsın.' }],
     reply: { mercy1: [p('Sanırım teşekkür etti.')], take1: [p('Hazne doldu. Nedense ağırlaştık.')] } },
   20: { speaker: 'ada', text: 'Mira\'nın defterini bulduk. Şu yazıyor: "Yıldızları çalan onlar değil. Nazım Kaptan gerçeği biliyor."',
     options: [{ id: 'mercy2', label: 'Mira\'ya güven', hint: 'Her bölüme bir fazla kalkanla başlarsın.' }, { id: 'take2', label: 'Nazım\'a sor', hint: 'Bütün silahların güçlenir.' }],
     reply: { mercy2: [a('Sana inanıyorum, abla.')], take2: [n('Defteri yak. Sana daha iyi silah gönderiyorum.')] } },
   30: { speaker: 'nazim', text: 'Buzun altında üç yıldız uyuyor. Onları Fener\'e getir, Ada.',
-    options: [{ id: 'mercy3', label: 'Emre karşı gel', hint: 'Işık patlaması enerjin daha hızlı dolar.' }, { id: 'take3', label: 'Emri uygula', hint: 'Hemen 400 ışık kazanırsın.' }],
+    options: [{ id: 'mercy3', label: 'Emre karşı gel', hint: 'Işık patlaması enerjin daha hızlı dolar.' }, { id: 'take3', label: 'Emri uygula', hint: 'Hemen 400 yıldız kırığı kazanırsın.' }],
     reply: { mercy3: [a('Bu gece kimse yanmıyor, kaptan.')], take3: [m('Ada, ne yaptın?')] } },
   40: { speaker: 'derin', text: 'Fener sustu. Dünya\'yı şimdi kim aydınlatsın?',
     options: [{ id: 'endFener', label: 'Yeni bir fener yak', hint: 'Yıldız yakmadan, kendi emeğinle.' }, { id: 'endDip', label: 'Geceyi olduğu gibi bırak', hint: 'Yıldızlar iyileşene kadar karanlık.' }, { id: 'endYakamoz', label: 'Yıldızları geri as', hint: 'Derinlilerle birlikte.', needs: 2 }] },
@@ -63,11 +63,11 @@ export const controls = (dev, coop) => [
   : dev === 'touch' ? p('Parmağını sürükle, gemi onu izler ve ateş eder. Oklu düğme hızlı kaçış, yıldızlı düğme ışık patlaması.')
   : dev === 'pad' ? p('Sol çubukla uç, sağ tetikle ateş et. B hızlı kaçış, Y ışık patlaması.')
   : p('Ok tuşlarıyla uç, Boşluk ile ateş et. Shift hızlı kaçış, E ışık patlaması.'),
-  n('Kırmızı ve pembe mermiler onların, kaç. Altınlar senin, topla. Sıkışırsan ışık patlaması bütün mermileri siler.')];
+  n('Kırmızı ve pembe mermilerden kaç. Altın parçalar kırılan yıldızlardan, topla. Sıkışırsan ışık patlaması bütün mermileri siler.')];
 export const bossLines = { // story only, no hints
   muhafiz: [null, [n('Hâlâ geç dönüyorsun, Ada.')]], buyukfener: [null, null, [m('Kalbi bir yıldız. Onu da kurtar.')]],
 };
-export const tips = ['Hızlı kaçışta sana hiçbir şey dokunamaz. Mermilerin içinden bile geçersin.', 'Mermileri kıl payı sıyırmak ışık patlaması enerjini doldurur.', 'Işık patlaması bütün mermileri siler. Son ana saklama.', 'Aynı silahı üst üste almak seviyesini yükseltir.', 'Yengeç bağlı olduğu düşmanları korur. Önce onu vur ya da Mızrak kullan.', 'Dalışta vurulan düşman iki kat puan verir.', 'Topladığın ışıkla bölge aralarında atölyede gemini güçlendirirsin.', 'Zor geliyorsa ayarlardan otomatik ateşi aç, sen yalnızca kaç.'];
+export const tips = ['Hızlı kaçışta sana hiçbir şey dokunamaz. Mermilerin içinden bile geçersin.', 'Mermileri kıl payı sıyırmak ışık patlaması enerjini doldurur.', 'Işık patlaması bütün mermileri siler. Son ana saklama.', 'Aynı silahı üst üste almak seviyesini yükseltir.', 'Yengeç bağlı olduğu düşmanları korur. Önce onu vur ya da Mızrak kullan.', 'Dalışta vurulan düşman iki kat puan verir.', 'Topladığın yıldız kırıklarıyla bölge aralarında atölyede gemini güçlendirirsin.', 'Zor geliyorsa ayarlardan otomatik ateşi aç, sen yalnızca kaç.'];
 export const credits = ['Son Yıldız Bekçisi', '# Fikir ve yön', 'Ahmet Altuntaş', '# Tasarım, kod, müzik ve hikâye', 'Claude', '# Modeller ve sesler', 'Hepsi kodla üretildi, tek bir hazır dosya yok', '# Üç boyutlu çizim', 'three.js', '', '', 'Oynadığın için teşekkürler'];
 import * as two from './story2.js'; import * as three from './story3.js'; import * as four from './story4.js';
 for (const v of [two, three, four]) { Object.assign(before, v.before); Object.assign(after, v.after); Object.assign(choices, v.choices); Object.assign(endings, v.endings); Object.assign(comms, v.comms); Object.assign(bossLines, v.bossLines); }

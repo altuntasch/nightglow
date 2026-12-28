@@ -24,7 +24,7 @@ export const after = {
 };
 export const choices = {
   60: { speaker: 'mira', text: 'Camdaki yansıman kırıldı ama hâlâ seni taklit ediyor.',
-    options: [{ id: 'mercy5', label: 'Yanına al', hint: 'Her bölüme bir fazla kalkanla başlarsın.' }, { id: 'take5', label: 'Camı topla', hint: 'Hemen 500 ışık kazanırsın.' }],
+    options: [{ id: 'mercy5', label: 'Yanına al', hint: 'Her bölüme bir fazla kalkanla başlarsın.' }, { id: 'take5', label: 'Camı topla', hint: 'Hemen 500 yıldız kırığı kazanırsın.' }],
     reply: { mercy5: [p('Artık iki Ada var. Biri hiç laf yetiştirmiyor.')], take5: [p('Hazne doldu. Aynaya bir süre bakmayalım.')] } },
   80: { speaker: 'derin', text: 'Çoban\'ın içinde tek bir kıvılcım kaldı.',
     options: [{ id: 'endCoban', label: 'Işığını paylaş', hint: 'Yeniden yansın, bu kez kendi isteğiyle.' }, { id: 'endUyku', label: 'Bırak uyusun', hint: 'Çok yoruldu. Dinlensin.' }] },

@@ -23,7 +23,7 @@ export const after = {
 };
 export const choices = {
   100: { speaker: 'pusula', text: 'İçimdeki ışık başkasının, Ada. Ben o zaman kimim?',
-    options: [{ id: 'mercy7', label: 'Sen Pusula\'sın', hint: 'Pusula gemiden ayrılıp yanında savaşır, daha sık ateş eder.' }, { id: 'take7', label: 'Kıvılcımı ölçelim', hint: 'Pusula yanında savaşır. Hemen 500 ışık kazanırsın.' }],
+    options: [{ id: 'mercy7', label: 'Sen Pusula\'sın', hint: 'Pusula gemiden ayrılıp yanında savaşır, daha sık ateş eder.' }, { id: 'take7', label: 'Kıvılcımı ölçelim', hint: 'Pusula yanında savaşır. Hemen 500 yıldız kırığı kazanırsın.' }],
     reply: { mercy7: [p('Peki. O hâlde biraz da dışarıda uçayım.')], take7: [p('Ölçtük. Çok parlakmışım. Dışarıda daha iyi görünür.')] } },
   120: { speaker: 'pusula', text: 'Haritacı durdu. Artık gerçek bir yıldız olabilirim. Sen ne dersin?',
     options: [{ id: 'endKuzey', label: 'Gökyüzüne çık', hint: 'Yerin orası.' }, { id: 'endPusula', label: 'Benimle kal', hint: 'Yolu kiminle bulacağım?' }] },

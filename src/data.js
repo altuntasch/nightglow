@@ -34,8 +34,8 @@ export const NEW_WEAPONS = [{ id: 'simsek', from: 81 }, { id: 'hilal', from: 81 
 export const ALL_WEAPONS = [...WEAPONS, ...NEW_WEAPONS.map(w => w.id)];
 export const BUFFS = [{ id: 'guc', from: 81, t: 9 }, { id: 'kure', from: 81, t: 12 }, { id: 'yavas', from: 81, t: 7 }, { id: 'altin', from: 121, t: 10 }, { id: 'zincir', from: 121, t: 10 }, { id: 'ayna', from: 161, t: 8 }];
 export const TREASURES = ['anahtar', 'deniz', 'tac']; // worth five gold each, one look for each late voyage
-export const PICKUP_NAMES = { igne: 'İğne', yelpaze: 'Yelpaze', mizrak: 'Mızrak', gudum: 'Ateş böceği', simsek: 'Şimşek', hilal: 'Hilal', fisek: 'Havai fişek', isin: 'Güneş ışını', kalkan: 'Kalkan', can: 'Yedek gemi', nova: 'Işık patlaması', guc: 'Çift güç', kure: 'Koruyucu küreler', yavas: 'Ağır zaman', altin: 'Altın yağmuru', zincir: 'Zincirleme patlama', ayna: 'Ayna' };
-export const PICKUP_HINTS = { simsek: 'Düşmandan düşmana sıçrar', hilal: 'Gider, döner, mermi keser', fisek: 'Çarpınca patlar, kabuk kırar', isin: 'Önündeki her şeyi yakar', guc: 'Kabukları kırmanın tam zamanı', kure: 'Mermileri durdurur', yavas: 'Düşmanlar yavaşlar', altin: 'Her düşmandan bol altın', zincir: 'Vurduğun yanındakini de patlatır', ayna: 'Mermiler geri döner' };
+export const PICKUP_NAMES = { igne: 'İğne', yelpaze: 'Yelpaze', mizrak: 'Mızrak', gudum: 'Ateş böceği', simsek: 'Şimşek', hilal: 'Hilal', fisek: 'Havai fişek', isin: 'Güneş ışını', kalkan: 'Kalkan', can: 'Yedek gemi', nova: 'Işık patlaması', guc: 'Çift güç', kure: 'Koruyucu küreler', yavas: 'Ağır zaman', altin: 'Yıldız yağmuru', zincir: 'Zincirleme patlama', ayna: 'Ayna' };
+export const PICKUP_HINTS = { simsek: 'Düşmandan düşmana sıçrar', hilal: 'Gider, döner, mermi keser', fisek: 'Çarpınca patlar, kabuk kırar', isin: 'Önündeki her şeyi yakar', guc: 'Kabukları kırmanın tam zamanı', kure: 'Mermileri durdurur', yavas: 'Düşmanlar yavaşlar', altin: 'Her düşmandan bol yıldız kırığı', zincir: 'Vurduğun yanındakini de patlatır', ayna: 'Mermiler geri döner' };
 export const DIFF = {
   hikaye: { lives: 5, bspd: .74, fire: .8,  dive: .8, hp: .8,  shield: 1, drop: 1.5, score: .7, levelShield: 1 },
   klasik: { lives: 3, bspd: 1,   fire: 1,   dive: 1,   hp: 1,   shield: 0, drop: 1,   score: 1,  levelShield: 0 },
@@ -49,7 +49,7 @@ export const UPGRADES = [
   { id: 'ates',    name: 'Ateş gücü',          desc: 'Tüm silahların gücü artar.',                      max: 14, cost: [80, 120, 170, 230, 310, 430, 750, 950, 1150, 1350, 1550, 1800, 2000, 2200] },
   { id: 'hiz',     name: 'Motor',         desc: 'Gemi hızlanır, kaçış daha çabuk dolar.',           max: 3, cost: [80, 220, 1000] },
   { id: 'kalkan',  name: 'Kalkan',       desc: 'Her bölüme bir fazla kalkanla başlarsın.',        max: 3, cost: [90, 220, 460] },
-  { id: 'miknatis',name: 'Mıknatıs', desc: 'Işık parçaları sana daha uzaktan gelir.',          max: 3, cost: [80, 350, 900] },
+  { id: 'miknatis',name: 'Mıknatıs', desc: 'Yıldız kırıkları sana daha uzaktan gelir.',          max: 3, cost: [80, 350, 900] },
   { id: 'nova',    name: 'Işık patlaması',desc: 'Bir patlama daha taşırsın, enerjisi çabuk dolar.',   max: 3, cost: [130, 320, 900] },
   { id: 'yedek',   name: 'Yedek gemi',     desc: 'Her bölüme bir fazla gemiyle başlarsın.',        max: 3, cost: [260, 560, 1100] },
   { id: 'cift',    name: 'İkiz gemi',   desc: 'Her bölüme ikiz gemiyle başlarsın.',               max: 1, cost: [540] },
