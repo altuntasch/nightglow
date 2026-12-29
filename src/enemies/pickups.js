@@ -20,14 +20,16 @@ function capsule(S, M, col, gl) {
 const facetLathe = (S, prof, n, o, at = [0, 0, 0], rot = 0) => S.surf(prof.length - 1, n, (u, v, p) => { const a = v * TAU, x = clamp(u) * (prof.length - 1), i = Math.min(prof.length - 2, Math.floor(x)), f = x - i, r = lerp(prof[i][0], prof[i + 1][0], f), y = lerp(prof[i][1], prof[i + 1][1], f), c = Math.cos(rot), s = Math.sin(rot), X = Math.cos(a) * r; p.x = at[0] + X * c - y * s; p.y = at[1] + X * s + y * c; p.z = at[2] + Math.sin(a) * r; }, { exact: true, facet: true, ...o });
 
 export const PICKUPS = {
-  // a piece of a broken star: gold always means "yours, collect it"
-  isik: { rim: C('#fff0b0', 1.2), cap: 320, anim: `float a=T*2.6;float c=cos(a),s=sin(a);p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);p.xy=r2(.30)*p.xy;p.y+=sin(T*3.)*.06;`, build(S, M) {
-    const o = { pat: 6, col: C('#ffc53a'), emi: C('#ff9a1a', .34), rough: .08, irid: .5, metal: .25 };
-    // two arms of a broken star and a splinter
-    facetLathe(S, [[0, .92], [.30, -.04], [.24, -.30], [0, -.46]], 5, o); facetLathe(S, [[0, .74], [.24, -.02], [.16, -.20], [0, -.30]], 5, o, [.16, -.24, .04], -TAU / 5); facetLathe(S, [[0, .22], [.12, 0], [0, -.16]], 4, o, [-.44, -.30, 0], .6);
-    S.ell([.02, -.14, .16], [.10, .10, .10], 8, 6, { col: C('#fffbe6'), emi: C('#fff0c0', 1.5), rough: .1 });
-    M.halo([0, 0, 0], 1.05, C('#ffb23a', .17));
-  } },
+  // a spinning gold piece with a raised star, the size Ahmet liked best: gold always means "yours, collect it"
+  isik: {
+    rim: C('#fff0b0', .9), cap: 320, anim: `float a=T*4.2;float c=cos(a),s=sin(a);p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);p.xy=r2(.22)*p.xy;p.y+=sin(T*3.)*.05;`,
+    build(S, M) {
+      const gold = C('#ffc02e'), R = .56, star = a => { const k = Math.abs((((a - TAU / 4) / (TAU / 5)) % 1 + 1) % 1 - .5) * 2; return lerp(.17, .36, Math.pow(k, 1.25)); };
+      const side = u => u < .45 ? [u / .45, 1] : u > .55 ? [(1 - u) / .45, -1] : [1, 1 - (u - .45) * 20];
+      S.surf(40, 60, (u, v, p) => { const a = v * TAU, [q, sg] = side(u), r = q * R, e = star(a) - r, edge = u >= .45 && u <= .55, h = edge ? .062 : .05 + .06 * smooth(-.012, .022, e) + .055 * smooth(R - .12, R - .08, r) * (1 - .8 * smooth(R - .03, R, r)); p.x = Math.cos(a) * r; p.y = Math.sin(a) * r; p.z = h * sg; }, { col: gold, metal: .92, rough: .2, irid: .12, minU: 26, minV: 40, paint: (c, u, v) => { const a = v * TAU, [q] = side(u), r = q * R, on = smooth(-.01, .02, star(a) - r), rim = smooth(R - .11, R - .07, r), mill = u > .44 && u < .56 ? .5 * Math.pow(.5 + .5 * Math.cos(v * TAU * 24), 2) : 0; const f = Math.max(on, rim * .7, mill); c.r = lerp(.52, 1, f); c.g = lerp(.21, .74, f); c.b = lerp(.02, .26, f); c.rough = lerp(.34, .14, f); glow(c, C('#ff9a14'), .10 + .16 * rim + mill * .3); glow(c, C('#ffd45a'), .62 * on); } });
+      M.halo([0, 0, 0], .95, C('#ffb23a', .13));
+    }
+  },
   igne: {
     rim: C('#8ffff0', 1.2), anim: SPIN, build(S, M) {
       const g = C('#35ffe0'); capsule(S, M, C('#0d6f78'), g);
