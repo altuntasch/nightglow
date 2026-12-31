@@ -1,20 +1,21 @@
 // What the paid voyages (81..200) add: weapons, timed bonuses, shelled enemies, gift carriers and treasure thieves.
 // Everything here is keyed on the level number, so levels 1..80 never see it. Pure simulation: no DOM, no three.js.
 import { POWER, TYPES, WEAPONS, NEW_WEAPONS, BUFFS } from './data.js';
-import { polyline, sample, BONUS } from './paths.js';
+import { polyline, sample, BONUS } from './paths.js'; import { might, has } from './night.js';
 const TAU = Math.PI * 2, hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const weaponsAt = n => NEW_WEAPONS.filter(w => n >= w.from).map(w => w.id), buffsAt = n => BUFFS.filter(b => n >= b.from).map(b => b.id);
-export const isLate = s => s.def && s.def.n > 80, voyage = s => Math.min(2, Math.floor((s.def.n - 81) / 40)), treasure = s => ['anahtar', 'deniz', 'tac'][voyage(s)];
+const lv = s => s.def.late || s.def.n; // a night says for itself how late it is
+export const isLate = s => s.def && lv(s) > 80, voyage = s => Math.min(2, Math.floor((lv(s) - 81) / 40)), treasure = s => ['anahtar', 'deniz', 'tac'][voyage(s)];
 const one = (s, a) => a[Math.floor(s.rand() * a.length)];
-export const anyWeapon = s => { const N = weaponsAt(s.def.n); return s.rand() < .65 ? one(s, N) : one(s, WEAPONS); };
+export const anyWeapon = s => { if (s.night && s.night.rule && s.night.rule.weapon) return s.night.rule.weapon; const N = weaponsAt(lv(s)); return s.rand() < .65 ? one(s, N) : one(s, WEAPONS); };
 /** bonuses come in shuffled rounds, so the same one never falls twice in a row */
-export function anyBuff(s) { if (!s.bag || !s.bag.length) { s.bag = buffsAt(s.def.n); for (let i = s.bag.length - 1; i > 0; i--) { const j = Math.floor(s.rand() * (i + 1)); [s.bag[i], s.bag[j]] = [s.bag[j], s.bag[i]]; } if (s.bag.length > 1 && s.bag[s.bag.length - 1] === s.lastBuff) s.bag.unshift(s.bag.pop()); } return s.lastBuff = s.bag.pop(); }
+export function anyBuff(s) { if (!s.bag || !s.bag.length) { s.bag = buffsAt(lv(s)); for (let i = s.bag.length - 1; i > 0; i--) { const j = Math.floor(s.rand() * (i + 1)); [s.bag[i], s.bag[j]] = [s.bag[j], s.bag[i]]; } if (s.bag.length > 1 && s.bag[s.bag.length - 1] === s.lastBuff) s.bag.unshift(s.bag.pop()); } return s.lastBuff = s.bag.pop(); }
 export const lateDrop = s => { const r = s.rand(); return r < .3 ? 'kalkan' : r < .42 ? 'nova' : r < .68 ? anyWeapon(s) : anyBuff(s); };
 
 // ---------- waves ----------
 /** first taste of a new weapon, and one thief a level */
 export function openWave(s, i) {
-  const D = s.def, F = NEW_WEAPONS.filter(w => w.from === D.n || w.from === D.n - 1).find(w => (w.id === 'hilal') === (D.n === 82)); if (i === 0 && F) s.after(5, () => s.spawnCarrier(F.id));
+  if (s.night) { if (s.night.i % 3 === 2 && D0(s).grid) s.after(8, () => spawnThief(s)); return; } const D = s.def, F = NEW_WEAPONS.filter(w => w.from === D.n || w.from === D.n - 1).find(w => (w.id === 'hilal') === (D.n === 82)); if (i === 0 && F) s.after(5, () => s.spawnCarrier(F.id));
   if (D.kind === 'normal') { const G = D.waves.map((w, k) => w.grid ? k : -1).filter(k => k >= 0); if (G.length && i === G[Math.min(1, G.length - 1)]) s.after(7, () => spawnThief(s)); }
 }
 /** marks one gift carrier and a few shelled guards in a formation */
@@ -25,6 +26,7 @@ export function dressWave(s, i) {
   const rest = S.filter(q => q !== g).sort((a, b) => TYPES[b.type].hp - TYPES[a.type].hp || a.r - b.r), n = Math.min(Math.floor(S.length / 5), 2 + v + (i > 1 ? 1 : 0)); for (let k = 0; k < n; k++) { const q = rest[Math.floor((k + s.rand()) * Math.min(rest.length, n * 2) / n)]; if (q) q.shell = 1; }
 }
 export function dressEnemy(s, e, slot) { e.maxhp = e.hp = Math.round(e.hp * (voyage(s) ? 1.06 : 1.15)); if (slot.gift) e.gift = slot.gift; if (slot.shell) e.shell = e.shellMax = Math.max(14, Math.min(34, e.maxhp * .8)); }
+const D0 = s => s.def.waves[s.wave] || {};
 function spawnThief(s) {
   if (s.state !== 'play') return; const type = ['turna', 'ucak', 'pervane'][voyage(s)], flip = s.rand() < .5, line = polyline(BONUS.weave || BONUS.arc, flip, s.hw * .9, s.bot + 5, s.top), p = sample(line, 0);
   const e = s.spawnEnemy(type, p.x, p.y, { state: 'thief', scale: 1.7, hp: 8, line, d: 0, spd: 10.5, laps: 0, flip }); e.thief = true; s.stats.spawned--; s.ev('thief', { x: e.x, y: e.y });
@@ -64,7 +66,7 @@ export function bossLoss(s, b, d) {
   const free = Math.min(d, Math.max(0, b.room)); b.room -= free; b.hp -= free + (d - free) * .2;
 }
 export function stepRoom(s, b, dt) {
-  if (!isLate(s) || b.dying) return; const end = b.hp < b.max / b.phases / 2; b.room = Math.min(b.max * (end ? .02 : .05), b.room + b.max * (end ? .014 : .022) * (b.def.slow || 1) * (b.phase ? 1 : b.def.first || 1) * dt);
+  if (!isLate(s) || b.dying) return; const end = b.hp < b.max / b.phases / 2; const nt = s.night ? 1.6 : 1; b.room = Math.min(b.max * (end ? .02 : .05), b.room + nt * b.max * (end ? .014 : .022) * (b.def.slow || 1) * (b.phase ? 1 : b.def.first || 1) * dt);
   const half = Math.floor((1 - b.hp / b.max) * b.phases * 2 + 1e-6); if (half > (b.half || 0)) { b.half = half; if (half % 2) s.drop('kalkan', b.x, b.y - 3); } // halfway through a phase: a shield for the longer fight
 }
 
@@ -103,10 +105,10 @@ export function stepBuffs(s, dt) {
   for (const p of s.players) {
     if (p.rays) for (const r of p.rays) if (r) r.t -= dt; const B = p.buff; for (const k in B) if (B[k] > 0) { B[k] -= dt; if (B[k] <= 0) { B[k] = 0; s.ev('buffEnd', { kind: k, x: p.x, y: p.y }); } }
     if (!p.alive || p.captured) continue; p.orb = (p.orb || 0) + dt * 3.4;
-    if (B.kure > 0) for (let i = 0; i < 3; i++) { const a = p.orb + i * TAU / 3, x = p.x + Math.cos(a) * 2.3, y = p.y + Math.sin(a) * 2.3; for (const b of s.eb) if (!b.dead && !(b.delay > 0) && hyp(b.x - x, b.y - y) < .75 + b.r) { b.dead = true; s.shardFrom(b.x, b.y, .15); s.ev('orb', { x: b.x, y: b.y }); } for (const e of s.enemies) if (!e.dead && e.x > -900 && hyp(e.x - x, e.y - y) < e.r + .6) s.damage(e, 22 * dt, p, x, y, true); }
+    const K = B.kure > 0 ? 3 : has(s, 'yoldas'); if (K) for (let i = 0; i < K; i++) { const a = p.orb + i * TAU / K, x = p.x + Math.cos(a) * 2.3, y = p.y + Math.sin(a) * 2.3; for (const b of s.eb) if (!b.dead && !(b.delay > 0) && hyp(b.x - x, b.y - y) < .75 + b.r) { b.dead = true; s.shardFrom(b.x, b.y, .15); s.ev('orb', { x: b.x, y: b.y }); } for (const e of s.enemies) if (!e.dead && e.x > -900 && hyp(e.x - x, e.y - y) < e.r + .6) s.damage(e, 22 * dt, p, x, y, true); }
     if (B.ayna > 0) for (const b of s.eb) if (!b.dead && !(b.delay > 0) && hyp(b.x - p.x, b.y - p.y) < 2.7 + b.r) { b.dead = true; const a = Math.atan2(-b.vx, Math.abs(b.vy)); s.pb.push({ x: b.x, y: b.y, a, vx: Math.sin(a) * 30, vy: Math.cos(a) * 30, spd: 30, dmg: 4 + 7.5 * POWER[s.u('ates')], kind: 'igne', r: .36, age: 0, p, dead: false, pierce: 0, scale: 1.2, hits: null, homing: 7 }); s.ev('mirror', { x: b.x, y: b.y }); }
-    const k = s.u('kanat'); if (k && p.firing && s.state === 'play') { p.wing = (p.wing || 0) - dt; if (p.wing <= 0) { p.wing = .42; for (const m of [-1, 1]) { const a = m * .2; s.pb.push({ x: p.x + m * 1.15, y: p.y + .3, a, vx: Math.sin(a) * 30, vy: Math.cos(a) * 30, spd: 30, dmg: 1.1 + 1.1 * k, kind: 'gudum', r: .36, age: 0, p, dead: false, pierce: 0, scale: .8, hits: null, homing: 4 }); } } }
+    const k = s.u('kanat'); if (k && p.firing && s.state === 'play') { p.wing = (p.wing || 0) - dt; if (p.wing <= 0) { p.wing = .42; for (const m of [-1, 1]) { const a = m * .2; s.pb.push({ x: p.x + m * 1.15, y: p.y + .3, a, vx: Math.sin(a) * 30, vy: Math.cos(a) * 30, spd: 30, dmg: (1.1 + 1.1 * k) * might(s, p), kind: 'gudum', r: .36, age: 0, p, dead: false, pierce: 0, scale: .8, hits: null, homing: 4 }); } } }
     const o = s.u('onarim'); if (o && s.state === 'play') { p.calm = (p.calm || 0) + dt; if (p.calm > 34 - 7 * o && p.shield < Math.min(4, 1 + s.u('kalkan'))) { p.calm = 0; p.shield++; s.ev('mend', { x: p.x, y: p.y, p: p.i }); } }
-    const d = s.u('darbe'); if (d && p.dash > 0) for (const e of s.enemies) if (!e.dead && e.x > -900 && e.ram !== p.dashN && hyp(e.x - p.x, e.y - p.y) < e.r + 1.2) { e.ram = p.dashN; s.damage(e, 9 + 9 * d, p, e.x, e.y, true); s.ev('orb', { x: e.x, y: e.y }); }
+    const d = s.u('darbe'); if (d && p.dash > 0) for (const e of s.enemies) if (!e.dead && e.x > -900 && e.ram !== p.dashN && hyp(e.x - p.x, e.y - p.y) < e.r + 1.2) { e.ram = p.dashN; s.damage(e, (9 + 9 * d) * might(s, p), p, e.x, e.y, true); s.ev('orb', { x: e.x, y: e.y }); }
   }
 }

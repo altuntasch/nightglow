@@ -36,7 +36,7 @@ export function arsenalEntries(s) {
   const it = (id, kind) => ({ id, kind, name: PICKUP_NAMES[id], sub: PICKUP_HINTS[id] || BASIC[id], text: NOTES[id], from: from(id), seen: id === 'igne' || !!t[(kind === 'buff' ? 'b_' : 'w_') + id] || s.weapon.includes(id), stats: [{ label: 'İlk çıktığı bölüm', value: from(id) }, ...(id === 'igne' ? [] : [{ label: 'Kaç kez topladın', value: t[(kind === 'buff' ? 'b_' : 'w_') + id] || 0 }])] });
   return [...WEAPONS.map(id => it(id, 'weapon')), ...NEW_WEAPONS.map(w => it(w.id, 'weapon')), ...BUFFS.map(b => it(b.id, 'buff'))];
 }
-const BASIC = { igne: 'Düz ve hızlı', yelpaze: 'Geniş bir alana saçılır', mizrak: 'Delip geçer', gudum: 'Hedefini kendi bulur' };
+export const BASIC = { igne: 'Düz ve hızlı', yelpaze: 'Geniş bir alana saçılır', mizrak: 'Delip geçer', gudum: 'Hedefini kendi bulur' };
 
 /** a quiet stretch of sky with a few targets: the weapon on the open page keeps firing there */
 export class Range {

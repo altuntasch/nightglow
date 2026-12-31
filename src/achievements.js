@@ -1,7 +1,7 @@
 // Achievements: every one is a number read from the save and a goal, so progress can always be shown and old saves earn theirs at once.
 // save.ach = {id: when}, save.tot = running totals kept across new games (game.js `count`).
 import { ALL_WEAPONS, BUFFS, TYPES, UPGRADES } from './data.js';
-import { LEVELS } from './levels.js';
+import { LEVELS } from './levels.js'; import { owned } from './yard.js';
 const BOSSES = LEVELS.filter(l => l.boss), sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0), T = (s, k) => +(s.tot || {})[k] || 0, has = (s, p, a) => a.filter(k => T(s, p + k)).length;
 const done = s => Object.keys(s.stars).length, killed = s => Object.keys(TYPES).reduce((n, k) => n + (+(s.kills || {})[k] || 0), 0), bosses = s => BOSSES.filter(l => (s.kills || {})[l.boss]).length, clean3 = s => BOSSES.filter(l => s.stars[l.n] === 3).length;
 const till = n => s => s.stars[n] ? 1 : 0, full = s => UPGRADES.filter(u => (s.up[u.id] || 0) >= u.max).length;
@@ -21,6 +21,8 @@ export const ACHIEVEMENTS = [
   A(3, 'parca', 'ates', 'Son kademe', 'Atölyede bir parçayı sonuna kadar yükselt.', 1, full), A(3, 'atolye', 'kanat', 'Kusursuz gemi', 'Atölyedeki her parçayı sonuna kadar yükselt.', UPGRADES.length, full),
   A(4, 'yildiz100', 'star', 'Yüz yıldız', '100 yıldız topla.', 100, s => sum(s.stars)), A(4, 'yildiz300', 'star', 'Yıldız haritası', '300 yıldız topla.', 300, s => sum(s.stars)), A(4, 'yildiz600', 'star', 'Bütün gökyüzü', '200 bölümün hepsinden üç yıldız al.', 600, s => sum(s.stars)),
   A(4, 'usta', 'firtina', 'Fırtına pilotu', 'Usta zorlukta 20 bölüm bitir.', 20, s => T(s, 'usta')), A(4, 'gece10', 'sakin', 'Uykusuz', 'Sonsuz gecede 10 dalga dayan.', 10, s => s.endless.wave), A(4, 'gece30', 'sakin', 'Gecenin dostu', 'Sonsuz gecede 30 dalga dayan.', 30, s => s.endless.wave),
+  A(4, 'gece60', 'sakin', 'Sabahı olmayan', 'Sonsuz gecede 60 dalga dayan.', 60, s => s.endless.wave), A(4, 'gecebos5', 'boss', 'Beş dev, bir gece', 'Tek gecede 5 boss yen.', 5, s => T(s, 'nightBoss')),
+  A(4, 'gun1', 'dalga', 'Bugün de çıktın', 'Günün gecesinde bir boss yen.', 1, s => T(s, 'days')), A(4, 'gun7', 'dalga', 'Yedi gece', '7 ayrı günün gecesinde bir boss yen.', 7, s => T(s, 'days')), A(4, 'gun30', 'dalga', 'Nöbetçi', '30 ayrı günün gecesinde bir boss yen.', 30, s => T(s, 'days')), A(3, 'boya5', 'ates', 'Yeni elbise', 'Tersaneden 5 parça edin.', 5, owned), A(3, 'boya20', 'ates', 'Rengârenk', 'Tersaneden 20 parça edin.', 20, owned),
   A(4, 'iki1', 'cift', 'İki fener', 'İki kişiyle bir bölüm bitir.', 1, s => T(s, 'coop')), A(4, 'iki20', 'cift', 'Yol arkadaşı', 'İki kişiyle 20 bölüm bitir.', 20, s => T(s, 'coop')),
 ];
 /** marks what has been reached and returns only the new ones */

@@ -3,7 +3,7 @@
 // real controls do not, so drags on empty water reach the game.
 import { T, fmt, lang, LANGS } from './i18n.js';
 import { wordmark, lensAt, reflectionURL, sonFener, icon, EMBLEMS, FRAME, FRAME_THIN } from './ui-art.js';
-import { CHARACTERS, createPortrait, preloadPortraits } from './portraits.js'; import * as LB from './ui-log.js';
+import { CHARACTERS, createPortrait, preloadPortraits } from './portraits.js'; import * as LB from './ui-log.js'; import * as NT from './ui-night.js';
 
 const THEMES = [ // glow, second, glass rgb, deep rgb
   ['#66f0e2', '#5fb4ff', '9 46 62', '3 20 32'], ['#ffa38c', '#5fe6d6', '52 28 46', '22 10 22'],
@@ -113,15 +113,25 @@ export class UI {
   }
 
   title(o = {}) {
-    this._boss = false; const { hasSave, continueLabel, version, log, pages, endless, endlessLocked } = this._ti = o; this._hasSave = !!hasSave;
+    this._boss = false; const { hasSave, continueLabel, version, log, pages, night, nightHint, yard, gift } = this._ti = o; this._hasSave = !!hasSave;
     // first the ways to play, then the things to look at; the wide menu sets them as two columns
-    const items = [hasSave && line(T('Devam et'), 'continue', { hint: esc(continueLabel) }), line(hasSave ? T('Yeni oyun') : T('Oyuna başla'), 'new'), line(T('İki kişilik'), 'coop'), line(T('Bosslar'), 'bosses'), endlessLocked ? line(T('Sonsuz gece'), '#locked', { hint: T('40. bölümü bitirince açılır'), cls: 'lk' }) : endless && line(T('Sonsuz gece'), 'endless'),
-      hasSave && line(T('Seyir haritası'), 'select', { cls: 'c2' }), log && line(T('Seyir defteri'), 'log', { cls: 'c2', hint: pages ? T('{0} yeni sayfa', pages) : '' }), !hasSave && line(T('Nasıl oynanır'), '#help', { cls: 'c2' }), line(T('Ayarlar'), 'settings', { cls: 'c2' }), line(T('Emeği geçenler'), 'credits', { cls: 'c2' })].filter(Boolean);
+    const items = [hasSave && line(T('Devam et'), 'continue', { hint: esc(continueLabel) }), line(hasSave ? T('Yeni oyun') : T('Oyuna başla'), 'new'), line(T('İki kişilik'), 'coop'), line(T('Bosslar'), 'bosses'), hasSave && (night ? line(T('Sonsuz gece'), 'night', { hint: nightHint }) : line(T('Sonsuz gece'), '#locked', { hint: T('10 bölüm bitirince açılır'), cls: 'lk' })),
+      hasSave && line(T('Seyir haritası'), 'select', { cls: 'c2' }), log && line(T('Seyir defteri'), 'log', { cls: 'c2', hint: pages ? T('{0} yeni sayfa', pages) : '' }), yard && line(T('Tersane'), 'yard', { cls: 'c2' }), !hasSave && line(T('Nasıl oynanır'), '#help', { cls: 'c2' }), line(T('Ayarlar'), 'settings', { cls: 'c2' }), line(T('Emeği geçenler'), 'credits', { cls: 'c2' })].filter(Boolean);
     const el = this.#show('title', '', `
 <div class="wm" role="img" style="--ox:${lensAt()}%" aria-label="${T('Yakamoz: Son Yıldız Bekçisi')}"><div class="wm-halo"></div><div class="wm-beam"></div>${wordmark()}<div class="wm-sea">${Array.from({ length: 9 }, (_, i) => `<i style="--k:${i}"></i>`).join('')}</div>${sonFener()}</div>
-<nav class="menu${log || endless || endlessLocked ? ' wide' : ''}">${items.join('')}</nav>
+<nav class="menu${hasSave ? ' wide' : ''}">${items.join('')}</nav>${gift ? `<button type="button" class="gchip" data-e="gift" data-id="gift">${icon('bonus')}<span>${T('Hediyen hazır')}</span></button>` : ''}
 ${version ? `<p class="ver">${/^\d/.test(version) ? T('Sürüm {0}', version) : esc(version)}</p>` : ''}`);
     el.querySelector('.wm-sea').style.setProperty('--refl', `url("${reflectionURL()}")`);
+  }
+
+  night(d) { this.#show('night', 'dim deep', NT.night(d, esc), { focus: d.run && !d.going ? '[data-id=run]' : '[data-id=day]' }); }
+  offer(d) { this.elToasts.replaceChildren(); this.#show('offer', 'dim', NT.offer(d, esc), { focus: '[data-id=o0]' }); this._t0 += 250; }
+  gift(g, shards, got) { this.#show('gift', 'dim deep', NT.gift(g, shards, got, esc), { focus: '[data-id=go]' }); }
+  yard(d) { const el = this.#show('yard', '', NT.yard(d), { focus: `[data-id=t${d.tab}]` }), free = el.querySelector('.cx-free'); let x = null; free.addEventListener('pointerdown', e => { x = e.clientX; free.setPointerCapture(e.pointerId); }); free.addEventListener('pointermove', e => { if (x === null) return; const dx = e.clientX - x; x = e.clientX; if (dx) this.#out('codexSpin', { dx }); }); const end = () => { x = null; }; free.addEventListener('pointerup', end); free.addEventListener('pointercancel', end); this._yn = 0; }
+  yardList(rows, at, shards, got) {
+    const el = this.screen, L = el.querySelector('.yd-l'), key = this._foc?.dataset.id, was = L.scrollLeft, top = L.scrollTop, first = !this._yn++; L.innerHTML = NT.yardItems(rows, at, esc); L.scrollLeft = was; L.scrollTop = top; el.querySelector('.yd-c').innerHTML = NT.yardCap(rows[at], esc); el.querySelector('.purse b').textContent = num(shards);
+    const b = el.querySelector(first ? `[data-id=y${at}]` : `[data-id="${key === 'go' ? 'go' : 'y' + at}"]`) || el.querySelector(`[data-id=y${at}]`); this.#focus(b, true); const s = el.querySelector(`[data-id=y${at}]`), r = s.getBoundingClientRect(), q = L.getBoundingClientRect(); L.scrollBy({ left: r.left + r.width / 2 - q.left - q.width / 2, top: r.top + r.height / 2 - q.top - q.height / 2, behavior: first || reduced.matches ? 'instant' : 'smooth' });
+    if (got && !reduced.matches) s.animate([{ transform: 'scale(1.18)' }, { transform: 'none' }], 420);
   }
 
   bosses({ list, last }) { // temporary: every boss, open from the start
@@ -262,9 +272,9 @@ ${typeof d.shake === 'number' ? sl('shake', T('Sarsıntı'), T('Patlamalarda ekr
   }
   #helpEnd() { const f = this._from; if (f === 'settings') { this.settings(this._set); const b = this.screen.querySelector('[data-id=help]'); this.#focus(b, true); } else if (f === 'pause') { this.pause(this._pz); this.#focus(this.screen.querySelector('[data-id=help]'), true); } else this.title(this._ti); }
 
-  pause({ level, name } = {}) {
-    this._pz = { level, name };
-    this.#show('pause', 'dim', `<div class="pz"><h2>${T('Demir attın')}</h2><p>${level ? T('{0}. bölüm', level) : ''}${name ? `${level ? ', ' : ''}${esc(name)}` : ''}</p><nav class="menu">${line(T('Devam et'), 'resume')}${line(T('Bölümü baştan başlat'), 'restart')}${line(T('Kontroller'), '#help', { id: 'help' })}${line(T('Ayarlar'), 'settings')}${line(T('Ana menüye dön'), 'quit')}</nav></div>`);
+  pause(o = {}) {
+    const { level, name, night, wave, picks } = this._pz = o;
+    this.#show('pause', 'dim', `<div class="pz"><h2>${T('Demir attın')}</h2><p>${level ? T('{0}. bölüm', level) : ''}${name ? `${level ? ', ' : ''}${esc(name)}` : ''}${night ? ', ' + T('{0}. dalga', wave) : ''}</p>${night ? NT.chips(picks, esc) : ''}<nav class="menu">${line(T('Devam et'), 'resume')}${line(night ? T('Geceyi baştan başlat') : T('Bölümü baştan başlat'), 'restart')}${line(T('Kontroller'), '#help', { id: 'help' })}${line(T('Ayarlar'), 'settings')}${line(T('Ana menüye dön'), 'quit', { hint: night ? T('Son seçimden sürer') : '' })}</nav></div>`);
   }
 
   /* ---------------------------------------------------------------- hangar */
@@ -298,11 +308,12 @@ ${typeof d.shake === 'number' ? sl('shake', T('Sarsıntı'), T('Patlamalarda ekr
     if (!reduced.matches) { const sc = el.querySelector('.sc'), t0 = performance.now() + 250; const step = t => { const k = clamp((t - t0) / 1100, 0, 1), e = 1 - (1 - k) ** 4; sc.textContent = num(score * e); if (k < 1 && this.screen === el) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   }
 
-  gameover({ n, name, score, continues, tip, endless, wave, bestWave, isRecord }) {
+  gameover(o) {
+    const { n, name, score, continues, tip, endless, wave, bestWave, isRecord } = o;
     const go = l => btn(l, 'retry', { cls: 'primary' });
     this.#show('gameover', 'dim deep', `<div class="go${endless ? ' night' : ''}"><svg class="lamp" viewBox="0 0 100 100" aria-hidden="true">${EMBLEMS[endless ? 7 : 6]}</svg><h2>${endless ? T('Gece bitti') : T('Fener söndü')}</h2>
-${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</span></p><p class="rec">${isRecord ? `${icon('record')}<span>${T('Yeni rekor')}</span>` : bestWave ? T('En uzun gecen {0} dalga', num(bestWave)) : ''}</p><p class="sc">${num(score)}</p>` : `<p class="go-l">${T('{0}. bölüm', n)}, ${esc(name)}</p><p class="sc">${num(score)}</p>`}${tip ? `<p class="tip">${esc(tip)}</p>` : ''}
-<footer>${endless ? go(T('Yeniden dene')) : (continues === 0 ? '' : go(T('Yeniden dene') + (typeof continues === 'number' && isFinite(continues) ? ` (${continues})` : ''))) + btn(this._boss ? T('Bosslar') : T('Harita'), 'map', { cls: 'ghost' })}${btn(T('Ana menü'), 'quit', { cls: 'ghost' })}</footer></div>`); this._t0 += 500;
+${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</span></p><p class="rec">${isRecord ? `${icon('record')}<span>${o.recScore ? T('Yeni puan rekoru') : T('Yeni rekor')}</span>` : bestWave ? o.day ? T('Bugünkü en iyin {0} dalga', num(bestWave)) : T('En uzun gecen {0} dalga', num(bestWave)) : ''}</p><p class="sc">${num(score)}</p>${NT.nightEnd(o, esc)}` : `<p class="go-l">${T('{0}. bölüm', n)}, ${esc(name)}</p><p class="sc">${num(score)}</p>`}${tip ? `<p class="tip">${esc(tip)}</p>` : ''}
+<footer>${endless ? go(T('Yeniden dene')) + btn(T('Sonsuz gece'), 'night', { cls: 'ghost' }) : (continues === 0 ? '' : go(T('Yeniden dene') + (typeof continues === 'number' && isFinite(continues) ? ` (${continues})` : ''))) + btn(this._boss ? T('Bosslar') : T('Harita'), 'map', { cls: 'ghost' })}${btn(T('Ana menü'), 'quit', { cls: 'ghost' })}</footer></div>`); this._t0 += 500;
   }
 
   /* ---------------------------------------------------------------- the log of creatures: the game turns the model in the free water */
@@ -383,7 +394,7 @@ ${endless ? `<p class="wv"><b>${num(wave)}</b><span>${T('dalga dayandın')}</spa
       const f = this._foc; if (f?.classList.contains('node')) { const l = this._map.levels[this._map.sel - 1]; if (l.unlocked) { this.#snd('ok'); this.#out('play', { n: l.n }); } else this.#snd('no'); } else if (f?.getAttribute('role') !== 'slider') f?.click(); return true;
     }
     if (dir === 'back' && this.name === 'help') { this.#snd('back'); this.#helpEnd(); return true; }
-    if (dir === 'back') { const m = { pause: 'resume', settings: 'back', map: 'back', difficulty: 'back', credits: 'back', codex: 'back', bosses: 'back', log: 'back', chapter: 'back', awards: 'back' }[this.name]; if (m) { this.#snd('back'); this.#out(m); } else if (this.name === 'ending' && !this.#items().length) this._endJump?.(); return true; }
+    if (dir === 'back') { const m = { pause: 'resume', settings: 'back', map: 'back', difficulty: 'back', credits: 'back', codex: 'back', bosses: 'back', log: 'back', chapter: 'back', awards: 'back', night: 'back', yard: 'back', gift: 'back' }[this.name]; if (m) { this.#snd('back'); this.#out(m); } else if (this.name === 'ending' && !this.#items().length) this._endJump?.(); return true; }
     const f = this._foc, dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0, dy = dir === 'up' ? -1 : dir === 'down' ? 1 : 0;
     if (f?.getAttribute('role') === 'slider' && dx) { const k = f.dataset.k; this.#setVal(k, Math.round(clamp((+this._set[k] || 0) + dx * .05, 0, 1) * 20) / 20); return true; }
     if (this.name === 'chapter') { // up and down reads, sideways turns to the next chapter

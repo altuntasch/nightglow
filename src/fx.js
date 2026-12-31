@@ -848,8 +848,8 @@ void main(){
   else if(k == 15){ b = vec4(-0.76, 0.76, 0.76, 0.0); h = vec2(0.935, 0.80); }
   else { b = vec4(-1.35, 1.35, 1.35, 0.0); h = vec2(0.845, 0.86); }
   vec2 p = vec2(mix(b.x, b.y, position.x*0.5 + 0.5), position.y*b.z);
-  vP = p; vN = position.xy; vI = iB.yw;
-  vR = pow(hsv(vec3(h.x + iB.z, h.y, 1.0)), vec3(2.2));
+  vP = p; vN = position.xy; vI = vec2(iB.y, 0.0);
+  vR = pow(hsv(vec3(h.x + iB.z, h.y*(1.0 - iB.w), 1.0)), vec3(2.2));
   float pop = 1.0 + (k >= 10 ? 0.75 : 0.0)*exp(-iB.y*16.0);
   float an = k == 10 || k == 12 || k == 16 ? 0.0 : iA.z;      // round kinds stay upright so their glint does too
   float c = cos(an), s = sin(an);
@@ -1040,12 +1040,12 @@ export class BulletRenderer {
   setQuality(q) { this.quality = q; }
   begin(t) { this._u.uTime.value = t % 3600; this._pl.n = 0; this._en.n = 0; }
   /** angle = atan2(vy, vx); age in seconds (drives the spawn pop); hue = colour shift in turns, 0 = the kind's own colour */
-  draw(kind, x, y, angle = 0, scale = 1, age = 1, hue = 0) {
+  draw(kind, x, y, angle = 0, scale = 1, age = 1, hue = 0, pale = 0) {
     const k = BULLETS[kind]; if (k === undefined) return;
     const L = k < 10 ? this._pl : this._en; if (L.n >= L.cap) return;
     const i = L.n++, o = i * 8, d = L.data;
     d[o] = x; d[o + 1] = y; d[o + 2] = angle; d[o + 3] = scale;
-    d[o + 4] = k; d[o + 5] = age; d[o + 6] = hue; d[o + 7] = 0;
+    d[o + 4] = k; d[o + 5] = age; d[o + 6] = hue; d[o + 7] = pale;
   }
   end() { this._pl.end(); this._en.end(); }
   dispose() { this._pl.dispose(); this._en.dispose(); this._mat.dispose(); releaseNoise(); }

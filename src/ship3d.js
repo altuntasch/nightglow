@@ -12,8 +12,9 @@ const LIVERY = [
 // first ship of a kind pays for modelling and baking; the buffers are shared and stay alive.
 const HULLS = new Map();
 
-export function createShip({ quality = 2, livery = 0 } = {}) {
-  const L = LIVERY[livery] || LIVERY[0], worn = livery === 2, lod = quality >= 2 ? 1 : quality === 1 ? .8 : .6, N = k => Math.max(3, Math.round(k * lod));
+/** paint: {id, look} from yard.js replaces the livery's colours */
+export function createShip({ quality = 2, livery = 0, paint = null } = {}) {
+  const L = paint && paint.id ? paint.look : LIVERY[livery] || LIVERY[0], worn = livery === 2, lod = quality >= 2 ? 1 : quality === 1 ? .8 : .6, N = k => Math.max(3, Math.round(k * lod));
   const W = mat(L.white, { r: worn ? .55 : .3, d: 1 }), T = mat(L.trim, { r: .3, m: .15, d: 1 }), B = mat(L.metal, { m: 1, r: .26, d: 2 }), Bd = mat(L.metal, { m: 1, r: .42, d: 2 }), K = mat(L.dark, { r: .45, m: .5, d: 1 }), G = mat(L.glow, { e: 2.6, r: .3 }), G2 = mat(L.glow, { e: 1.5, r: .4, g: 1 }), Wd = mat(L.wood, { r: .45, d: 8 }), Hot = mat(L.plume, { e: 5, r: .4 });
   const Hl = mat(L.lamp, { e: 1.15, r: .35, m: .3 }); const WE = mixM(W, B, .32), edge = tint(WE, { r: .3, d: 1 });
 
@@ -22,7 +23,7 @@ export function createShip({ quality = 2, livery = 0 } = {}) {
   const top = curve1([[-.98, .1], [-.5, .15], [0, .165], [.6, .15], [1.22, .13]]), keel = curve1([[-.98, .1], [-.5, .2], [0, .25], [.6, .2], [1.22, .01]]);
   const sgp = (x, p) => Math.sign(x) * Math.pow(Math.abs(x), p);
   const hull = (y, a, q, k = 1) => { const s = Math.sin(a), c = Math.cos(a), w = hw(y) * k; q[0] = w * sgp(s, .8); q[1] = y; q[2] = c > 0 ? top(y) * k * Math.pow(c, .72) : -keel(y) * k * Math.pow(-c, 1.15); return q; };
-  const key = Math.min(quality, 2) + '/' + livery; let H = HULLS.get(key); if (!H) {
+  const key = Math.min(quality, 2) + '/' + (paint && paint.id || livery); let H = HULLS.get(key); if (!H) {
   const body = new Geo();
   body.surf(N(18), N(20), (u, v, q) => hull(lerp(-.98, 1.22, u), v * TAU, q, .975), K, { cv: 1 });
   body.do(g => { g.tr(0, -.98, .0).rx(Math.PI / 2); g.lathe([[.0, .03, Bd], [.13, .03], [.15, .0], [.17, -.03]], N(16), Bd); }); // transom
